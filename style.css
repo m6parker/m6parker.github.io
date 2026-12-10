@@ -256,19 +256,19 @@ h2 {
 
 .game-media.vertical {
   flex-direction: column;
-  width: 185px;
+  width: 250px;
 }
 
 .game-media.horizontal {
   flex-direction: row;
   flex-wrap: wrap;
-  max-width: 300px;
+  max-width: 340px;
 }
 
 .game-img {
   width: 100%;
-  max-width: 185px;
-  height: 115px;
+  max-width: 250px;
+  height: 155px;
   object-fit: cover;
   border-radius: var(--radius-item);
   border: 1px solid var(--border-earth);
@@ -279,12 +279,12 @@ h2 {
 .game-media.vertical .game-img {
   width: 100%;
   max-width: none;
-  height: 150px;
+  height: 200px;
 }
 
 .game-media.horizontal .game-img {
-  width: 140px;
-  height: 95px;
+  width: 160px;
+  height: 110px;
 }
 
 /* --- responsive --- */
@@ -333,8 +333,8 @@ h2 {
   .game-img,
   .game-media.vertical .game-img,
   .game-media.horizontal .game-img {
-    flex: 1 1 140px;
+    flex: 1 1 160px;
     width: auto;
-    height: 130px;
+    height: 155px;
   }
 }

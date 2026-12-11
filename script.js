@@ -1,9 +1,5 @@
-const pages = [...document.querySelectorAll(".page")];
-const navButtons = [...document.querySelectorAll(".nav-button")];
-const gameItems = [...document.querySelectorAll(".game-item")];
-const gameInfos = [...document.querySelectorAll(".game-info")];
-const bookItems = [...document.querySelectorAll(".book-item")];
-const bookInfos = [...document.querySelectorAll(".book-info")];
+import { GameCard } from "./components/game-card.js";
+import { BookCard } from "./components/book-card.js";
 
 const PAGE_ELEMENT_IDS = {
   home: "home",
@@ -11,71 +7,312 @@ const PAGE_ELEMENT_IDS = {
   books: "books-page",
 };
 
-function getElement(target) {
-  return target instanceof Element ? target : target?.parentElement ?? null;
+const PAGE_FILES = [
+  { key: "home", url: "pages/home.html" },
+  { key: "games", url: "pages/games.html" },
+  { key: "books", url: "pages/books.html" },
+];
+
+const GAMES_JSON_PATH = "data/games.json";
+const BOOKS_JSON_PATH = "data/books.json";
+
+let dropdownCloseInitialized = false;
+
+export function escapeHtml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
-function showPage(pageKey) {
+function resolvePageKey(pageOrKey) {
+  if (PAGE_ELEMENT_IDS[pageOrKey]) return pageOrKey;
+  const entry = Object.entries(PAGE_ELEMENT_IDS).find(([, elId]) => elId === pageOrKey);
+  return entry ? entry[0] : null;
+}
+
+function showPage(pageOrKey) {
+  const pageKey = resolvePageKey(pageOrKey);
+  if (!pageKey) return;
+
   const targetPageId = PAGE_ELEMENT_IDS[pageKey];
-  if (!targetPageId) return;
+  const pages = [...document.querySelectorAll(".page")];
+  const navButtons = [...document.querySelectorAll(".nav-button")];
 
   pages.forEach((page) => {
     page.classList.toggle("hidden", page.id !== targetPageId);
   });
 
   navButtons.forEach((btn) => {
-    btn.classList.toggle("selected", btn.id === pageKey);
+    const btnKey = btn.dataset.page || btn.id;
+    btn.classList.toggle("selected", btnKey === pageKey || btn.dataset.page === targetPageId);
   });
 }
 
-function selectGame(index) {
-  if (index < 0 || index >= gameInfos.length) return;
-  gameItems.forEach((item, i) => {
-    item.classList.toggle("selected", i === index);
+async function loadPages() {
+  const mainEl = document.querySelector(".main");
+  if (!mainEl) return;
+
+  const htmlFragments = await Promise.all(
+    PAGE_FILES.map(async ({ key, url }) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Failed to load ${url} (${response.status})`);
+      return { key, html: await response.text() };
+    })
+  );
+
+  mainEl.innerHTML = htmlFragments.map(({ html }) => html).join("\n");
+}
+
+function setupSplitSelection(listContainer, detailsContainer, itemSelector, infoSelector, activeId) {
+  const items = [...listContainer.querySelectorAll(itemSelector)];
+  const infos = [...detailsContainer.querySelectorAll(infoSelector)];
+
+  function selectById(id) {
+    items.forEach((item) => {
+      item.classList.toggle("selected", item.dataset.id === id);
+    });
+    infos.forEach((info) => {
+      const isMatch = info.dataset.id === id;
+      if (typeof info.setSelected === "function") {
+        info.setSelected(isMatch);
+      } else {
+        info.classList.toggle("selected", isMatch);
+        info.classList.toggle("hidden", !isMatch);
+      }
+    });
+  }
+
+  listContainer.addEventListener("click", (event) => {
+    const clickedItem = event.target.closest(itemSelector);
+    if (!clickedItem || !listContainer.contains(clickedItem)) return;
+    selectById(clickedItem.dataset.id);
   });
-  gameInfos.forEach((info, i) => {
-    info.classList.toggle("hidden", i !== index);
+
+  if (activeId) {
+    selectById(activeId);
+  }
+}
+
+async function loadGames() {
+  const navContainer = document.getElementById("game-nav-list");
+  const detailsContainer = document.getElementById("game-details-list");
+  if (!navContainer || !detailsContainer) return;
+
+  const response = await fetch(GAMES_JSON_PATH);
+  if (!response.ok) throw new Error(`Failed to load games.json (${response.status})`);
+  const games = await response.json();
+
+  navContainer.innerHTML = "";
+  detailsContainer.innerHTML = "";
+
+  const navFragment = document.createDocumentFragment();
+  const cardsFragment = document.createDocumentFragment();
+
+  games.forEach((game, index) => {
+    const isFirst = index === 0;
+    const gameId = String(game.id ?? index);
+
+    const navItem = document.createElement("div");
+    navItem.className = `game-item ${escapeHtml(game.id || "")}${isFirst ? " selected" : ""}`.trim();
+    navItem.dataset.id = gameId;
+    navItem.textContent = game.navLabel || game.title || `Game ${index + 1}`;
+    navFragment.appendChild(navItem);
+
+    const card = new GameCard(game);
+    card.dataset.id = gameId;
+    card.setSelected(isFirst);
+    cardsFragment.appendChild(card);
+  });
+
+  navContainer.appendChild(navFragment);
+  detailsContainer.appendChild(cardsFragment);
+
+  if (games.length > 0) {
+    setupSplitSelection(
+      navContainer,
+      detailsContainer,
+      ".game-item",
+      ".game-card",
+      String(games[0].id ?? 0)
+    );
+  }
+}
+
+function getSelectedFields() {
+  return [...document.querySelectorAll('input[name="field"]:checked')]
+    .map((input) => input.value);
+}
+
+function bookMatches(book, query, fields) {
+  if (!query) return true;
+  if (fields.length === 0) return false;
+
+  return fields.some((field) => {
+    const value = book[field];
+    if (value == null) return false;
+    return String(value).toLowerCase().includes(query);
   });
 }
 
-function selectBook(index) {
-  if (index < 0 || index >= bookInfos.length) return;
-  bookItems.forEach((item, i) => {
-    item.classList.toggle("selected", i === index);
-  });
-  bookInfos.forEach((info, i) => {
-    info.classList.toggle("hidden", i !== index);
+function sortBooks(books, sortField, sortOrder = "asc") {
+  return [...books].sort((a, b) => {
+    let valA = a[sortField];
+    let valB = b[sortField];
+
+    let comparison = 0;
+    if (typeof valA === "string" || typeof valB === "string") {
+      valA = valA ? String(valA).toLowerCase() : "";
+      valB = valB ? String(valB).toLowerCase() : "";
+      comparison = valA.localeCompare(valB);
+    } else {
+      comparison = (Number(valA) || 0) - (Number(valB) || 0);
+    }
+
+    return sortOrder === "desc" ? -comparison : comparison;
   });
 }
 
-document.addEventListener("click", (e) => {
-  const element = getElement(e.target);
-  if (!element) return;
+function renderBookSplit(books, listContainer, detailsContainer) {
+  const navFragment = document.createDocumentFragment();
+  const cardsFragment = document.createDocumentFragment();
 
-  const navBtn = element.closest(".nav-button");
-  if (navBtn && navBtn.id) {
-    showPage(navBtn.id);
+  books.forEach((book, index) => {
+    const bookId = String(book.id ?? index);
+    const isFirst = index === 0;
+
+    const navItem = document.createElement("div");
+    navItem.className = `book-item${isFirst ? " selected" : ""}`;
+    navItem.dataset.id = bookId;
+    navItem.textContent = book.title || `Book ${index + 1}`;
+    navFragment.appendChild(navItem);
+
+    const card = new BookCard(book);
+    card.dataset.id = bookId;
+    card.setSelected(isFirst);
+    cardsFragment.appendChild(card);
+  });
+
+  listContainer.replaceChildren(navFragment);
+  detailsContainer.replaceChildren(cardsFragment);
+
+  if (books.length === 0) {
+    detailsContainer.innerHTML = `<p class="desc">No matching books found.</p>`;
     return;
   }
 
-  const homeCard = element.closest("#home .item-container");
-  if (homeCard && (homeCard.id === "games" || homeCard.id === "books")) {
-    showPage(homeCard.id);
-    return;
+  setupSplitSelection(
+    listContainer,
+    detailsContainer,
+    ".book-item",
+    ".book-card",
+    String(books[0].id ?? 0)
+  );
+}
+
+function filterBooks(books) {
+  const query = document.querySelector(".books-search")?.value.trim().toLowerCase() ?? "";
+  const fields = getSelectedFields();
+  const sortField = document.querySelector('input[name="sort"]:checked')?.value ?? "title";
+  const sortOrder = document.querySelector('input[name="order"]:checked')?.value ?? "asc";
+  const listContainer =
+    document.getElementById("book-nav-list") || document.querySelector(".book-list");
+  const detailsContainer =
+    document.getElementById("book-details-list") || document.querySelector(".books-section");
+  const booksCount = document.querySelector(".books-count");
+
+  const matchedBooks = books.filter((book) => bookMatches(book, query, fields));
+
+  if (booksCount) {
+    booksCount.textContent =
+      matchedBooks.length === books.length
+        ? `${books.length} books`
+        : `${matchedBooks.length} of ${books.length} books`;
   }
 
-  const clickedGame = element.closest(".game-item");
-  if (clickedGame) {
-    selectGame(gameItems.indexOf(clickedGame));
-    return;
-  }
+  const sortedBooks = sortBooks(matchedBooks, sortField, sortOrder);
 
-  const clickedBook = element.closest(".book-item");
-  if (clickedBook) {
-    selectBook(bookItems.indexOf(clickedBook));
+  if (listContainer && detailsContainer) {
+    renderBookSplit(sortedBooks, listContainer, detailsContainer);
+  } else if (detailsContainer) {
+    const fragment = document.createDocumentFragment();
+    sortedBooks.forEach((book, index) => {
+      const card = new BookCard(book);
+      card.setSelected(index === 0);
+      fragment.appendChild(card);
+    });
+    detailsContainer.replaceChildren(fragment);
   }
-});
+}
 
-showPage("home");
-selectGame(0);
-selectBook(0);
+function setupDropdownCloseHandler() {
+  if (dropdownCloseInitialized) return;
+  dropdownCloseInitialized = true;
+
+  document.addEventListener("click", (event) => {
+    const dropdowns = document.querySelectorAll(".books-fields, .books-sort, .books-order");
+    dropdowns.forEach((dropdown) => {
+      if (dropdown.hasAttribute("open") && !dropdown.contains(event.target)) {
+        dropdown.removeAttribute("open");
+      }
+    });
+  });
+}
+
+async function loadBooksShelf() {
+  const detailsContainer =
+    document.getElementById("book-details-list") || document.querySelector(".books-section");
+  if (!detailsContainer) return;
+
+  setupDropdownCloseHandler();
+
+  const response = await fetch(BOOKS_JSON_PATH);
+  if (!response.ok) throw new Error(`Failed to load books.json (${response.status})`);
+  const books = await response.json();
+
+  document.querySelector(".books-search")?.addEventListener("input", () => filterBooks(books));
+  document.querySelector(".books-fields-list")?.addEventListener("change", () => filterBooks(books));
+  document.querySelector(".books-sort-list")?.addEventListener("change", () => filterBooks(books));
+  document.querySelector(".books-order-list")?.addEventListener("change", () => filterBooks(books));
+
+  filterBooks(books);
+}
+
+function setupNavigation() {
+  showPage("home");
+
+  document.querySelector(".nav")?.addEventListener("click", (event) => {
+    const btn = event.target.closest(".nav-button");
+    if (!btn) return;
+    const target = btn.dataset.page || btn.id;
+    if (target) showPage(target);
+  });
+
+  document.querySelectorAll("[data-target-page], #home .item-container").forEach((el) => {
+    el.addEventListener("click", () => {
+      const target = el.dataset.targetPage || el.id;
+      if (target) showPage(target);
+    });
+  });
+}
+
+async function init() {
+  const mainEl = document.querySelector(".main");
+  try {
+    await loadPages();
+    setupNavigation();
+    await Promise.all([loadGames(), loadBooksShelf()]);
+  } catch (err) {
+    console.error("Initialization error:", err);
+    if (mainEl) {
+      mainEl.innerHTML = `<p class="desc">Unable to load site content (${escapeHtml(err.message)}). Check file paths and ensure you are running on a local server.</p>`;
+    }
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}

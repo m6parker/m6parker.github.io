@@ -1,0 +1,699 @@
+:root {
+  --bg-earth: #e7e2d8;
+  --surface-alabaster: #f4f0e8;
+  --surface-sage: #8fa391;
+  --surface-sage-deep: #687d6b;
+  --surface-sand: #d7c3a3;
+  --surface-sand-deep: #a8916f;
+  --surface-charcoal: #3f4241;
+  --surface-stone: #8d8e8c;
+  --card-bg: #f4f0e8;
+  --card-subtle: #dcd5c7;
+  --ink-primary: #2b2a27;
+  --ink-secondary: #5c5850;
+  --ink-on-dark: #f5f2eb;
+  --border-earth: #cfc6b6;
+  --border-strong: #b0a48f;
+  --accent-color: #687d6b;
+  --accent-color-hover: #536656;
+  --accent-color-secondary: #a8916f;
+  --accent-color-secondary-text: #f9f6f0;
+  --shadow-card:
+    0 8px 20px rgba(43, 40, 34, 0.07),
+    0 2px 6px rgba(43, 40, 34, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --shadow-elevated:
+    0 12px 26px rgba(43, 40, 34, 0.11),
+    0 3px 8px rgba(43, 40, 34, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --radius-card: 18px;
+  --radius-item: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-earth);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(143, 163, 145, 0.14), transparent 42%),
+    radial-gradient(circle at 85% 22%, rgba(215, 195, 163, 0.22), transparent 45%),
+    radial-gradient(circle at 65% 88%, rgba(141, 142, 140, 0.12), transparent 48%);
+  background-attachment: fixed;
+  color: var(--ink-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* --- nav bar --- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.9rem 1.5rem;
+  background-color: rgba(244, 240, 232, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-earth);
+  box-shadow: 0 4px 16px rgba(43, 40, 34, 0.05);
+}
+
+.nav-button {
+  padding: 0.5rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background-color: var(--card-subtle);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.nav-button:hover {
+  color: var(--ink-primary);
+  background-color: #d2cab9;
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.nav-button.selected {
+  background-color: var(--surface-charcoal);
+  border-color: var(--surface-charcoal);
+  color: var(--ink-on-dark);
+  box-shadow: 0 6px 14px rgba(63, 66, 65, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* --- main & pages --- */
+.main {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3.5rem;
+}
+
+.page {
+  display: block;
+}
+
+.hidden {
+  display: none;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 1rem;
+}
+
+/* --- home page --- */
+.main-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.group-container.aboutme {
+  grid-column: 1 / -1;
+}
+
+.group-container {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+/* Accent tile variations echoing the reference bento blocks */
+.main-container > .group-container:nth-child(2) {
+  background-color: var(--surface-sage);
+  border-color: #7c917e;
+  color: var(--ink-on-dark);
+}
+
+.main-container > .group-container:nth-child(2) h2,
+.main-container > .group-container:nth-child(2) .inner-group-container {
+  color: var(--ink-on-dark);
+}
+
+.main-container > .group-container:nth-child(3) {
+  background-color: var(--surface-sand);
+  border-color: #c2ad8c;
+}
+
+.inner-group-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.item-container {
+  padding: 0.55rem 1.05rem;
+  background-color: var(--accent-color-secondary);
+  color: var(--accent-color-secondary-text);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-item);
+  font-size: 0.95rem;
+  font-weight: 500;
+  box-shadow: 0 3px 8px rgba(43, 40, 34, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.item-container:hover {
+  background-color: var(--surface-charcoal);
+  border-color: var(--surface-charcoal);
+  color: var(--ink-on-dark);
+  transform: translateY(-1px);
+}
+
+/* --- games & books split layout --- */
+.split-container {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.game-list,
+.book-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.35rem;
+  box-shadow: var(--shadow-card);
+}
+
+.game-item,
+.book-item {
+  padding: 0.7rem 1rem;
+  background-color: var(--card-subtle);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  color: var(--ink-primary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.game-item:hover,
+.book-item:hover {
+  border-color: var(--border-strong);
+  background-color: #d2cab9;
+  transform: translateX(2px);
+}
+
+.game-item.selected,
+.book-item.selected {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color-hover);
+  color: var(--ink-on-dark);
+  box-shadow: 0 4px 12px rgba(83, 102, 86, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.game-item.selected:hover,
+.book-item.selected:hover {
+  background-color: var(--accent-color-hover);
+  border-color: var(--accent-color-hover);
+}
+
+/* --- info & review cards --- */
+.game-info,
+.book-info {
+  padding: 1.1rem 1.25rem;
+  background-color: var(--surface-sand);
+  border: 1px solid #c2ad8c;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.game-info .title,
+.book-info .title {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 0.35rem;
+}
+
+.game-info .desc,
+.book-info .desc {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+/* --- image / gallery beside description --- */
+.game-info-content {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.game-info-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-info-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.game-info-footer hr {
+  border: none;
+  border-top: 1px solid var(--border-earth);
+  margin-bottom: 0.65rem;
+}
+
+.game-info-footer a {
+  color: var(--accent-color-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-info-footer a:hover {
+  color: var(--surface-charcoal);
+  text-decoration: underline;
+}
+
+.game-media {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.6rem;
+}
+
+.game-media.vertical {
+  flex-direction: column;
+  width: 250px;
+}
+
+.game-media.horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: 340px;
+}
+
+.game-img {
+  width: 100%;
+  max-width: 250px;
+  height: 155px;
+  object-fit: cover;
+  border-radius: var(--radius-item);
+  border: 1px solid var(--border-earth);
+  background-color: var(--card-subtle);
+  image-rendering: pixelated;
+}
+
+.game-media.vertical .game-img {
+  width: 100%;
+  max-width: none;
+  height: 200px;
+}
+
+.game-media.horizontal .game-img {
+  width: 160px;
+  height: 110px;
+}
+
+/* --- books controls & grid --- */
+.books-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.books-search {
+  flex: 1 1 200px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+  background-color: var(--bg-earth);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.books-search:focus {
+  background-color: var(--surface-alabaster);
+  border-color: var(--accent-color);
+}
+
+.books-count {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.books-controls details {
+  position: relative;
+}
+
+.books-controls summary {
+  list-style: none;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background-color: var(--card-subtle);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  cursor: pointer;
+}
+
+.books-controls summary:hover {
+  background-color: #d2cab9;
+  border-color: var(--border-strong);
+}
+
+.books-controls summary::-webkit-details-marker {
+  display: none;
+}
+
+.books-fields-list,
+.books-sort-list,
+.books-order-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 150px;
+  padding: 0.75rem 0.9rem;
+  background-color: var(--surface-alabaster);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-item);
+  box-shadow: var(--shadow-elevated);
+}
+
+.books-fields-list label,
+.books-sort-list label,
+.books-order-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.books-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+/* --- book card & 3D cover flip --- */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 300px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 0.85rem;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.book-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(-2px);
+}
+
+.book-card .cover-wrapper {
+  width: 100%;
+  max-width: 175px;
+  margin: 0 auto 0.7rem;
+  aspect-ratio: 2 / 3;
+  perspective: 900px;
+}
+
+.book-card .cover-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+
+.book-card.flipped .cover-inner {
+  transform: rotateY(180deg);
+}
+
+.book-card .cover-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-item);
+  overflow: hidden;
+  border: 1px solid var(--border-earth);
+}
+
+.book-card .cover-front {
+  background-color: var(--card-subtle);
+}
+
+.book-card .cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.book-card .cover-back {
+  transform: rotateY(180deg);
+  background-color: var(--surface-sand);
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.book-card .review {
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.book-card .content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.book-card .title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.book-card .author {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.book-card .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.book-card .rating {
+  color: var(--accent-color-hover);
+  letter-spacing: 0.05em;
+}
+
+/* --- game card --- */
+.game-card {
+  display: block;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+.game-card-content {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.game-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.game-card .title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.game-card .badge {
+  font-size: 0.8rem;
+  color: var(--ink-on-dark);
+  background-color: var(--surface-stone);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-item);
+  padding: 0.15rem 0.55rem;
+  white-space: nowrap;
+}
+
+.game-card .desc {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.game-card-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.game-card-footer hr {
+  border: none;
+  border-top: 1px solid var(--border-earth);
+  margin-bottom: 0.65rem;
+}
+
+.game-card-footer a {
+  color: var(--accent-color-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.game-card-footer a:hover {
+  color: var(--surface-charcoal);
+  text-decoration: underline;
+}
+
+.game-card-media {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.6rem;
+  width: 240px;
+}
+
+.game-card-img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: var(--radius-item);
+  border: 1px solid var(--border-earth);
+  background-color: var(--card-subtle);
+  image-rendering: pixelated;
+}
+
+@media (max-width: 700px) {
+  .game-card-content {
+    flex-direction: column;
+  }
+
+  .game-card-media {
+    width: 100%;
+  }
+}
+
+/* --- responsive --- */
+@media (max-width: 760px) {
+  .main-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .nav {
+    padding: 0.8rem 1rem;
+  }
+
+  .main {
+    padding: 1.35rem 1rem 2.5rem;
+  }
+
+  .split-container {
+    grid-template-columns: 1fr;
+  }
+
+  .game-info-content {
+    flex-direction: column;
+  }
+
+  .game-info-footer {
+    margin-top: 0;
+  }
+
+  .game-media,
+  .game-media.vertical,
+  .game-media.horizontal {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .game-media.vertical {
+    flex-direction: column;
+  }
+
+  .game-media.horizontal {
+    flex-direction: row;
+  }
+
+  .game-img,
+  .game-media.vertical .game-img,
+  .game-media.horizontal .game-img {
+    flex: 1 1 160px;
+    width: auto;
+    height: 155px;
+  }
+}

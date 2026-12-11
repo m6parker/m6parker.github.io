@@ -287,6 +287,304 @@ h2 {
   height: 110px;
 }
 
+/* --- books controls & grid --- */
+.books-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.books-search {
+  flex: 1 1 200px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+  background-color: var(--bg-earth);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+}
+
+.books-count {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.books-controls details {
+  position: relative;
+}
+
+.books-controls summary {
+  list-style: none;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background-color: var(--card-subtle);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  cursor: pointer;
+}
+
+.books-controls summary::-webkit-details-marker {
+  display: none;
+}
+
+.books-fields-list,
+.books-sort-list,
+.books-order-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 150px;
+  padding: 0.75rem 0.9rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-item);
+  box-shadow: var(--shadow-card);
+}
+
+.books-fields-list label,
+.books-sort-list label,
+.books-order-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.books-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+/* --- book card & 3D cover flip --- */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 300px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 0.85rem;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.book-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.book-card .cover-wrapper {
+  width: 100%;
+  max-width: 175px;
+  margin: 0 auto 0.7rem;
+  aspect-ratio: 2 / 3;
+  perspective: 900px;
+}
+
+.book-card .cover-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+
+.book-card.flipped .cover-inner {
+  transform: rotateY(180deg);
+}
+
+.book-card .cover-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-item);
+  overflow: hidden;
+  border: 1px solid var(--border-earth);
+}
+
+.book-card .cover-front {
+  background-color: var(--card-subtle);
+}
+
+.book-card .cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.book-card .cover-back {
+  transform: rotateY(180deg);
+  background-color: var(--bg-earth);
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.book-card .review {
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.book-card .content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.book-card .title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.book-card .author {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.book-card .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.book-card .rating {
+  color: var(--accent-color);
+  letter-spacing: 0.05em;
+}
+
+.game-card {
+  display: block;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.game-card:hover {
+  border-color: var(--border-strong);
+}
+
+.game-card-content {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.game-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.game-card .title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.game-card .badge {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  background-color: var(--card-subtle);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  padding: 0.15rem 0.55rem;
+  white-space: nowrap;
+}
+
+.game-card .desc {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.game-card-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.game-card-footer hr {
+  border: none;
+  border-top: 1px solid var(--border-earth);
+  margin-bottom: 0.65rem;
+}
+
+.game-card-footer a {
+  color: var(--accent-color);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.game-card-footer a:hover {
+  color: var(--accent-color-hover);
+  text-decoration: underline;
+}
+
+.game-card-media {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.6rem;
+  width: 240px;
+}
+
+.game-card-img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: var(--radius-item);
+  border: 1px solid var(--border-earth);
+  background-color: var(--card-subtle);
+  image-rendering: pixelated;
+}
+
+@media (max-width: 700px) {
+  .game-card-content {
+    flex-direction: column;
+  }
+
+  .game-card-media {
+    width: 100%;
+  }
+}
+
 /* --- responsive --- */
 @media (max-width: 760px) {
   .main-container {

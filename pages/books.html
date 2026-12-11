@@ -1,0 +1,45 @@
+<div id="books-page" class="page hidden">
+  <h2>Books</h2>
+
+  <div class="books-controls">
+    <input
+      type="search"
+      class="books-search"
+      placeholder="Search books..."
+      aria-label="Search books"
+    >
+    <span class="books-count"></span>
+
+    <details class="books-fields">
+      <summary>Search in</summary>
+      <div class="books-fields-list">
+        <label><input type="checkbox" name="field" value="title" checked> Title</label>
+        <label><input type="checkbox" name="field" value="author" checked> Author</label>
+        <label><input type="checkbox" name="field" value="review" checked> Review</label>
+      </div>
+    </details>
+
+    <details class="books-sort">
+      <summary>Sort by</summary>
+      <div class="books-sort-list">
+        <label><input type="radio" name="sort" value="title" checked> Title</label>
+        <label><input type="radio" name="sort" value="author"> Author</label>
+        <label><input type="radio" name="sort" value="rating"> Rating</label>
+        <label><input type="radio" name="sort" value="pageCount"> Pages</label>
+      </div>
+    </details>
+
+    <details class="books-order">
+      <summary>Order</summary>
+      <div class="books-order-list">
+        <label><input type="radio" name="order" value="asc" checked> Ascending</label>
+        <label><input type="radio" name="order" value="desc"> Descending</label>
+      </div>
+    </details>
+  </div>
+
+  <div class="split-container">
+    <div id="book-nav-list" class="book-list" role="listbox" aria-label="Book list"></div>
+    <div id="book-details-list" aria-live="polite"></div>
+  </div>
+</div>

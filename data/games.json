@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pixelpond",
+    "navLabel": "PixelPond",
+    "title": "Pixel Pond",
+    "paragraphs": [
+      "This is my first game made in the Unity game engine. I started learning pixel art to create all the assets for this game. Every character, tilemap, UI element, and animation is hand drawn by me using the free pixel art wesite https://www.pixilart.com/.",
+      "You play as a goldfish in a pond. As you collect items, interact with npcs, and solve riddles, other ponds are unlocked to explore."
+    ],
+    "repoUrl": "https://github.com/m6parker/PixelPond",
+    "repoText": "check out the code!",
+    "images": [
+      { "src": "img/pp1.png", "alt": "Pixel Pond gameplay screenshot" },
+      { "src": "img/pp2.png", "alt": "Pixel Pond gameplay screenshot" }
+    ]
+  },
+  {
+    "id": "farmgame",
+    "navLabel": "farm game",
+    "title": "farm game no name super lame",
+    "paragraphs": [
+      "This is my first game made in the Godot game engine. It's a 2D top-down pixel art style game with all assets including characters, tilemaps, UI elements, and animations hand drawn by me using Aseprite. This game is currently still in progress and is my favorite long term project.",
+      "You play as an elf living in the forest outside of a town. Explore, farm, interact with npcs, buy supplies and brew potions. More content to come!"
+    ],
+    "repoUrl": "https://github.com/m6parker/godot-rpg-game",
+    "repoText": "check out the code!",
+    "images": [
+      { "src": "img/farmgame1.png", "alt": "Farm Game gameplay screenshot" },
+      { "src": "img/farmgame2.png", "alt": "Farm Game gameplay screenshot" },
+      { "src": "img/farmgame3.png", "alt": "Farm Game gameplay screenshot" }
+    ]
+  },
+  {
+    "id": "placeholder1",
+    "navLabel": "placeholder1",
+    "title": "placeholder 1",
+    "paragraphs": [
+      "Lorem ipsum dolor sit amet cons similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+    ],
+    "images": [
+      { "src": "img/placeholder1.png", "alt": "Placeholder 1 preview" }
+    ]
+  },
+  {
+    "id": "placeholder2",
+    "navLabel": "placeholder2",
+    "title": "placeholder 2",
+    "paragraphs": [
+      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fuique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+    ],
+    "images": [
+      { "src": "img/placeholder2.png", "alt": "Placeholder 2 preview" }
+    ]
+  },
+  {
+    "id": "placeholder3",
+    "navLabel": "placeholder3",
+    "title": "placeholder 3",
+    "paragraphs": [
+      "Lorem ipsum adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+    ],
+    "images": [
+      { "src": "img/placeholder3.png", "alt": "Placeholder 3 preview" }
+    ]
+  }
+]

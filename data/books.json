@@ -1,0 +1,29 @@
+[
+  {
+    "id": "book1",
+    "title": "book 1",
+    "author": "Author One",
+    "rating": 5,
+    "pageCount": 100,
+    "cover": "book1.jpg",
+    "review": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+  },
+  {
+    "id": "book2",
+    "title": "book 2",
+    "author": "Author Two",
+    "rating": 4,
+    "pageCount": 200,
+    "cover": "book2.jpg",
+    "review": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+  },
+  {
+    "id": "book3",
+    "title": "book 3",
+    "author": "Author Three",
+    "rating": 3,
+    "pageCount": 300,
+    "cover": "book3.jpg",
+    "review": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+  }
+]

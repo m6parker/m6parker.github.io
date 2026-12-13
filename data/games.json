@@ -31,14 +31,18 @@
     ]
   },
   {
-    "id": "placeholder1",
-    "navLabel": "placeholder1",
-    "title": "placeholder 1",
+    "id": "tethered",
+    "navLabel": "tethered",
+    "title": "Tethered",
     "paragraphs": [
-      "Lorem ipsum dolor sit amet cons similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+      "My first 2D side-scroller. This game was made in the Godot game engine and features more of my original pixel art.",
+      "You play as an astronaut that tries to excape a dying space station using limited resources. Find fuel, oxygen and health packs to navigate the levels."
     ],
+    "repoUrl": "https://github.com/m6parker/tethered",
+    "repoText": "check out the code!",
     "images": [
-      { "src": "img/games/placeholder1.png", "alt": "Placeholder 1 preview" }
+      { "src": "img/games/tethered1.png", "alt": "Placeholder 1 preview" },
+      { "src": "img/games/tethered2.png", "alt": "Placeholder 1 preview" }
     ]
   },
   {

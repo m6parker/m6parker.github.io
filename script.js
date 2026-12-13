@@ -5,12 +5,16 @@ const PAGE_ELEMENT_IDS = {
   home: "home",
   games: "games-page",
   books: "books-page",
+  recipes: "recipes-page",
+  websites: "websites-page",
 };
 
 const PAGE_FILES = [
   { key: "home", url: "pages/home.html" },
   { key: "games", url: "pages/games.html" },
   { key: "books", url: "pages/books.html" },
+  { key: "recipes", url: "pages/recipes.html" },
+  { key: "websites", url: "pages/websites.html" },
 ];
 
 const GAMES_JSON_PATH = "data/games.json";
@@ -24,6 +28,76 @@ export function escapeHtml(value = "") {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function formatRating(rating) {
+  if (rating == null || rating === "") return "";
+  const num = Number(rating);
+  if (!Number.isNaN(num) && num > 0 && num <= 5) {
+    const filled = Math.round(num);
+    return `${"★".repeat(filled)}${"☆".repeat(5 - filled)} (${num}/5)`;
+  }
+  return String(rating);
+}
+
+function createBookDetailCard(book, isSelected) {
+  let card;
+  try {
+    card = new BookCard(book);
+  } catch {
+    card = document.createElement("article");
+    card.className = "book-card";
+  }
+
+  card.classList.add("book-card");
+
+  const ratingText = formatRating(book.rating);
+  const pagesText =
+    book.pageCount != null && book.pageCount !== ""
+      ? `${escapeHtml(book.pageCount)} pages`
+      : "";
+  const coverHtml = book.cover
+    ? `
+      <div class="book-card-media">
+        <img
+          class="cover"
+          src="${escapeHtml(book.cover)}"
+          alt="${escapeHtml(book.title || "Book")} cover"
+          loading="lazy"
+        />
+      </div>
+    `
+    : "";
+
+  card.innerHTML = `
+    <div class="book-card-content">
+      <div class="book-card-top">
+        <div class="book-card-text">
+          <div class="book-card-header">
+            <h3 class="title">${escapeHtml(book.title || "Untitled")}</h3>
+            ${book.author ? `<span class="author">by ${escapeHtml(book.author)}</span>` : ""}
+          </div>
+          <div class="book-card-meta">
+            ${ratingText ? `<span class="rating">${escapeHtml(ratingText)}</span>` : ""}
+            ${pagesText ? `<span class="badge">${pagesText}</span>` : ""}
+          </div>
+        </div>
+        ${coverHtml}
+      </div>
+      <div class="book-card-review">
+        ${book.review ? `<p class="review">${escapeHtml(book.review)}</p>` : `<p class="review">No review added yet.</p>`}
+      </div>
+    </div>
+  `;
+
+  if (typeof card.setSelected === "function") {
+    card.setSelected(isSelected);
+  } else {
+    card.classList.toggle("selected", isSelected);
+    card.classList.toggle("hidden", !isSelected);
+  }
+
+  return card;
 }
 
 function resolvePageKey(pageOrKey) {
@@ -188,9 +262,8 @@ function renderBookSplit(books, listContainer, detailsContainer) {
     navItem.textContent = book.title || `Book ${index + 1}`;
     navFragment.appendChild(navItem);
 
-    const card = new BookCard(book);
+    const card = createBookDetailCard(book, isFirst);
     card.dataset.id = bookId;
-    card.setSelected(isFirst);
     cardsFragment.appendChild(card);
   });
 
@@ -238,8 +311,7 @@ function filterBooks(books) {
   } else if (detailsContainer) {
     const fragment = document.createDocumentFragment();
     sortedBooks.forEach((book, index) => {
-      const card = new BookCard(book);
-      card.setSelected(index === 0);
+      const card = createBookDetailCard(book, index === 0);
       fragment.appendChild(card);
     });
     detailsContainer.replaceChildren(fragment);

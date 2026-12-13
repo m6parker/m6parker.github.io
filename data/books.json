@@ -1,29 +1,91 @@
 [
   {
     "id": "book1",
-    "title": "book 1",
-    "author": "Author One",
-    "rating": 5,
-    "pageCount": 100,
+    "title": "East of Eden",
+    "author": "John Steinbeck",
+    "rating": 4,
     "cover": "book1.jpg",
-    "review": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+    "review": "review."
   },
   {
     "id": "book2",
-    "title": "book 2",
-    "author": "Author Two",
+    "title": "Flowers for Algernon",
+    "author": "Daniel Keyes",
     "rating": 4,
-    "pageCount": 200,
     "cover": "book2.jpg",
-    "review": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+    "review": "review."
   },
   {
     "id": "book3",
-    "title": "book 3",
-    "author": "Author Three",
-    "rating": 3,
-    "pageCount": 300,
+    "title": "Klara and the Sun",
+    "author": "Kazuo Ishiguro",
+    "rating": 4,
     "cover": "book3.jpg",
     "review": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit, id fugiat vel quisquam similique soluta omnis optio quod unde dicta voluptate aliquam repellat perferendis maiores ex sapiente? Nulla, aut! Nisi."
+  },
+  {
+    "id": "book4",
+    "title": "Lapvona",
+    "author": "Ottessa Moshfegh",
+    "rating": 1,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book5",
+    "title": "The Song of Achilles",
+    "author": "Madeline Miller",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book6",
+    "title": "Tomorrow, and Tomorrow, and Tomorrow",
+    "author": "Gabrielle Zevin",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book7",
+    "title": "The Secret History",
+    "author": "Donna Tartt",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book8",
+    "title": "_title",
+    "author": "author",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book9",
+    "title": "_title",
+    "author": "author",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book10",
+    "title": "_title",
+    "author": "author",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
+  },
+  {
+    "id": "book11",
+    "title": "_title",
+    "author": "author",
+    "rating": 4,
+    "cover": "book3.jpg",
+    "review": "review."
   }
+
 ]

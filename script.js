@@ -388,3 +388,56 @@ if (document.readyState === "loading") {
 } else {
   init();
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Create the lightbox overlay once and append it to the body
+  const overlay = document.createElement("div");
+  overlay.className = "game-lightbox-overlay";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Expanded game image view");
+
+  const enlargedImg = document.createElement("img");
+  enlargedImg.className = "game-lightbox-img";
+  overlay.appendChild(enlargedImg);
+
+  document.body.appendChild(overlay);
+
+  const openLightbox = (sourceEl) => {
+    // Support either an <img> tag directly or a container holding an <img>
+    const targetImg = sourceEl.tagName === "IMG" ? sourceEl : sourceEl.querySelector("img");
+    const src = targetImg?.src || sourceEl.dataset.fullSrc;
+    if (!src) return;
+
+    enlargedImg.src = src;
+    enlargedImg.alt = targetImg?.alt || "Expanded game image";
+    overlay.classList.add("is-open");
+    document.body.style.overflow = "hidden"; // Prevent background scroll while open
+  };
+
+  const closeLightbox = () => {
+    overlay.classList.remove("is-open");
+    enlargedImg.src = "";
+    document.body.style.overflow = "";
+  };
+
+  // Delegate clicks so dynamically added .game-card-img elements work too
+  document.addEventListener("click", (event) => {
+    if (overlay.contains(event.target)) {
+      closeLightbox();
+      return;
+    }
+
+    const clickedCardImg = event.target.closest(".game-card-img");
+    if (clickedCardImg) {
+      openLightbox(clickedCardImg);
+    }
+  });
+
+  // Allow closing with the Escape key
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && overlay.classList.contains("is-open")) {
+      closeLightbox();
+    }
+  });
+});

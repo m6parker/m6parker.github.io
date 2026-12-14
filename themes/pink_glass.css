@@ -1,0 +1,771 @@
+:root {
+  --bg-earth: #f7e8ed;
+  --card-bg: rgba(255, 247, 250, 0.58);
+  --card-surface: #fff9fb;
+  --card-subtle: rgba(242, 214, 224, 0.58);
+  --ink-primary: #2d1b22;
+  --ink-secondary: #684653;
+  --border-earth: rgba(255, 252, 254, 0.72);
+  --border-strong: rgba(196, 134, 158, 0.55);
+  --accent-color: #b83b6a;
+  --accent-color-hover: #9d2e58;
+  --accent-color-secondary: #b83b6a;
+  --accent-color-secondary-text: #fff9fb;
+
+  /* Pink liquid glass specular rims, blur & refraction shadows */
+  --glass-blur: blur(18px) saturate(160%);
+  --glass-blur-sm: blur(12px) saturate(150%);
+  --glass-rim:
+    inset 0 1px 0 rgba(255, 253, 255, 0.9),
+    inset 1px 0 0 rgba(255, 245, 249, 0.55),
+    0 10px 28px rgba(122, 38, 72, 0.09),
+    0 2px 6px rgba(45, 27, 34, 0.04);
+  --glass-rim-hover:
+    inset 0 1px 0 rgba(255, 254, 255, 0.98),
+    inset 1px 0 0 rgba(255, 248, 251, 0.7),
+    0 14px 34px rgba(122, 38, 72, 0.14),
+    0 4px 12px rgba(184, 59, 106, 0.12);
+  --glass-recessed:
+    inset 0 2px 6px rgba(122, 38, 72, 0.11),
+    inset 0 -1px 0 rgba(255, 253, 255, 0.78),
+    0 1px 0 rgba(255, 253, 255, 0.8);
+  --glass-accent:
+    linear-gradient(145deg, rgba(214, 78, 128, 0.92), rgba(157, 46, 88, 0.96));
+  --glass-accent-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 20px rgba(184, 59, 106, 0.28);
+
+  --radius-card: 20px;
+  --radius-item: 13px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-earth);
+  background-image:
+    radial-gradient(circle at 15% 14%, rgba(255, 252, 254, 0.94) 0%, rgba(255, 252, 254, 0) 44%),
+    radial-gradient(circle at 85% 18%, rgba(236, 118, 162, 0.24) 0%, rgba(236, 118, 162, 0) 44%),
+    radial-gradient(circle at 74% 82%, rgba(244, 177, 202, 0.65) 0%, rgba(244, 177, 202, 0) 48%),
+    radial-gradient(circle at 22% 85%, rgba(184, 59, 106, 0.14) 0%, rgba(184, 59, 106, 0) 42%);
+  background-attachment: fixed;
+  color: var(--ink-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* --- nav bar --- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  padding: 0.9rem 1.5rem;
+  background-color: rgba(255, 246, 250, 0.64);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--border-earth);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 253, 255, 0.75),
+    0 8px 24px rgba(122, 38, 72, 0.07);
+}
+
+.nav-button {
+  padding: 0.5rem 1.18rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background-color: rgba(255, 247, 250, 0.54);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 255, 0.85),
+    0 4px 12px rgba(122, 38, 72, 0.06);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.nav-button:hover {
+  color: var(--ink-primary);
+  background-color: rgba(255, 248, 251, 0.82);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--glass-rim-hover);
+  transform: translateY(-1px);
+}
+
+.nav-button.selected {
+  background: var(--glass-accent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.38);
+  color: var(--card-surface);
+  box-shadow: var(--glass-accent-shadow);
+}
+
+/* --- main & pages --- */
+.main {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3.5rem;
+}
+
+.page {
+  display: block;
+}
+
+.hidden {
+  display: none;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 1rem;
+}
+
+/* --- home page --- */
+.main-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+
+.group-container.aboutme {
+  grid-column: 1 / -1;
+}
+
+.group-container {
+  background-color: var(--card-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--glass-rim);
+}
+
+.inner-group-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.item-container {
+  padding: 0.55rem 1.08rem;
+  background: var(--glass-accent);
+  color: var(--accent-color-secondary-text);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-item);
+  font-size: 0.95rem;
+  font-weight: 500;
+  box-shadow: var(--glass-accent-shadow);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.item-container:hover {
+  background: rgba(255, 248, 251, 0.88);
+  border-color: var(--accent-color-secondary);
+  color: var(--accent-color-secondary);
+  box-shadow: var(--glass-rim-hover);
+  transform: translateY(-1px);
+}
+
+/* --- games & books split layout --- */
+.split-container {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) 1fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+
+.list,
+.game-list,
+.book-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background-color: var(--card-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.35rem;
+  box-shadow: var(--glass-rim);
+}
+
+.game-item,
+.book-item {
+  padding: 0.72rem 1.05rem;
+  background-color: rgba(255, 247, 250, 0.52);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  color: var(--ink-primary);
+  font-weight: 500;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 255, 0.8),
+    0 3px 10px rgba(122, 38, 72, 0.05);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.game-item:hover,
+.book-item:hover {
+  border-color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 248, 251, 0.82);
+  box-shadow: var(--glass-rim-hover);
+  transform: translateY(-1px);
+}
+
+.game-item.selected,
+.book-item.selected {
+  background: var(--glass-accent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(255, 255, 255, 0.38);
+  color: var(--card-surface);
+  box-shadow: var(--glass-accent-shadow);
+}
+
+.game-item.selected:hover,
+.book-item.selected:hover {
+  background: linear-gradient(145deg, rgba(196, 62, 112, 0.95), rgba(134, 34, 72, 0.98));
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+/* --- info cards --- */
+.game-info {
+  padding: 1.15rem 1.3rem;
+  background-color: rgba(247, 232, 237, 0.56);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-recessed);
+}
+
+.game-info .title {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 0.35rem;
+}
+
+.game-info .desc {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+/* --- image / gallery beside description --- */
+.game-info-content {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.game-info-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-info-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.game-info-footer hr {
+  border: none;
+  border-top: 1px solid var(--border-strong);
+  margin-bottom: 0.65rem;
+}
+
+.game-info-footer a {
+  color: var(--accent-color);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.game-info-footer a:hover {
+  color: var(--accent-color-hover);
+  text-decoration: underline;
+}
+
+.game-media {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.65rem;
+}
+
+.game-media.vertical {
+  flex-direction: column;
+  width: 250px;
+}
+
+.game-media.horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  max-width: 340px;
+}
+
+.game-img {
+  width: 100%;
+  max-width: 250px;
+  height: 155px;
+  object-fit: cover;
+  border-radius: var(--radius-item);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background-color: var(--card-subtle);
+  box-shadow: 0 6px 16px rgba(122, 38, 72, 0.1);
+  image-rendering: pixelated;
+}
+
+.game-media.vertical .game-img {
+  width: 100%;
+  max-width: none;
+  height: 200px;
+}
+
+.game-media.horizontal .game-img {
+  width: 160px;
+  height: 110px;
+}
+
+/* --- books controls --- */
+.books-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--card-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-rim);
+}
+
+.books-search {
+  flex: 1 1 200px;
+  padding: 0.52rem 0.9rem;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+  background-color: rgba(255, 247, 250, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: var(--radius-item);
+  box-shadow: var(--glass-recessed);
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.books-search:focus {
+  background-color: rgba(255, 248, 251, 0.78);
+  border-color: var(--accent-color);
+  box-shadow:
+    var(--glass-recessed),
+    0 0 0 3px rgba(184, 59, 106, 0.18);
+}
+
+.books-count {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.books-controls details {
+  position: relative;
+}
+
+.books-controls summary {
+  list-style: none;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background-color: rgba(255, 247, 250, 0.58);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-item);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 255, 0.85),
+    0 3px 10px rgba(122, 38, 72, 0.05);
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.books-controls summary:hover {
+  background-color: rgba(255, 248, 251, 0.84);
+  box-shadow: var(--glass-rim-hover);
+}
+
+.books-controls details[open] summary {
+  box-shadow: var(--glass-recessed);
+}
+
+.books-controls summary::-webkit-details-marker {
+  display: none;
+}
+
+.books-fields-list,
+.books-sort-list,
+.books-order-list {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 155px;
+  padding: 0.8rem 0.95rem;
+  background-color: rgba(255, 247, 250, 0.86);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-item);
+  box-shadow: var(--glass-rim-hover);
+}
+
+.books-fields-list label,
+.books-sort-list label,
+.books-order-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+/* --- book details stack (matches #game-details-list) --- */
+#book-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background-color: var(--card-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.35rem;
+  box-shadow: var(--glass-rim);
+}
+
+#book-details-list:empty,
+#book-details-list:has(> .book-card.hidden:only-child) {
+  display: none;
+}
+
+/* --- book detail card: info left, small cover right, review bottom --- */
+.book-card {
+  display: block;
+  width: 100%;
+  max-width: none;
+  background-color: rgba(255, 247, 250, 0.54);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 255, 0.85),
+    0 6px 18px rgba(122, 38, 72, 0.06);
+  cursor: default;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.book-card.hidden {
+  display: none;
+}
+
+.book-card:hover {
+  background-color: rgba(255, 248, 251, 0.76);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--glass-rim-hover);
+  transform: none;
+}
+
+.book-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.book-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.book-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.book-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.book-card .title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.book-card .author {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.book-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.book-card .badge {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  background-color: rgba(255, 248, 251, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-item);
+  padding: 0.16rem 0.6rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.book-card .rating {
+  color: var(--accent-color);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.book-card-media {
+  flex-shrink: 0;
+  width: 110px;
+}
+
+.book-card .cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-item);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background-color: var(--card-subtle);
+  box-shadow: 0 6px 16px rgba(122, 38, 72, 0.1);
+  display: block;
+}
+
+.book-card-review {
+  border-top: 1px solid var(--border-strong);
+  padding-top: 0.85rem;
+}
+
+.book-card .review {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+/* --- game card --- */
+.game-card {
+  display: block;
+  background-color: var(--card-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-earth);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  box-shadow: var(--glass-rim);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.game-card:hover {
+  background-color: rgba(255, 248, 251, 0.76);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--glass-rim-hover);
+}
+
+.game-card-content {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.game-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.game-card .title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.game-card .badge {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  background-color: rgba(255, 248, 251, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-item);
+  padding: 0.16rem 0.6rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.game-card .desc {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.game-card-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.game-card-footer hr {
+  border: none;
+  border-top: 1px solid var(--border-strong);
+  margin-bottom: 0.65rem;
+}
+
+.game-card-footer a {
+  color: var(--accent-color);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.game-card-footer a:hover {
+  color: var(--accent-color-hover);
+  text-decoration: underline;
+}
+
+.game-card-media {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.65rem;
+  width: 240px;
+}
+
+.game-card-img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: var(--radius-item);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background-color: var(--card-subtle);
+  box-shadow: 0 6px 16px rgba(122, 38, 72, 0.1);
+  image-rendering: pixelated;
+}
+
+@media (max-width: 700px) {
+  .game-card-content {
+    flex-direction: column;
+  }
+
+  .game-card-media {
+    width: 100%;
+  }
+
+  .book-card-media {
+    width: 96px;
+  }
+}
+
+/* --- responsive --- */
+@media (max-width: 760px) {
+  .main-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .nav {
+    padding: 0.8rem 1rem;
+  }
+
+  .main {
+    padding: 1.35rem 1rem 2.5rem;
+  }
+
+  .split-container {
+    grid-template-columns: 1fr;
+  }
+
+  .game-info-content {
+    flex-direction: column;
+  }
+
+  .game-info-footer {
+    margin-top: 0;
+  }
+
+  .game-media,
+  .game-media.vertical,
+  .game-media.horizontal {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .game-media.vertical {
+    flex-direction: column;
+  }
+
+  .game-media.horizontal {
+    flex-direction: row;
+  }
+
+  .game-img,
+  .game-media.vertical .game-img,
+  .game-media.horizontal .game-img {
+    flex: 1 1 160px;
+    width: auto;
+    height: 155px;
+  }
+}

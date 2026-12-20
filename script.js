@@ -1,443 +1,272 @@
-import { GameCard } from "./components/game-card.js";
-import { BookCard } from "./components/book-card.js";
-
-const PAGE_ELEMENT_IDS = {
-  home: "home",
-  games: "games-page",
-  books: "books-page",
-  recipes: "recipes-page",
-  websites: "websites-page",
+const IMAGE_PATHS = {
+  coversDir: 'img/covers/',
+  gamesDir: 'img/games/',
+  placeholder: 'img/placeholder.png',
 };
 
-const PAGE_FILES = [
-  { key: "home", url: "pages/home.html" },
-  { key: "games", url: "pages/games.html" },
-  { key: "books", url: "pages/books.html" },
-  { key: "recipes", url: "pages/recipes.html" },
-  { key: "websites", url: "pages/websites.html" },
-];
-
-const GAMES_JSON_PATH = "data/games.json";
-const BOOKS_JSON_PATH = "data/books.json";
-
-let dropdownCloseInitialized = false;
-
-export function escapeHtml(value = "") {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function formatRating(rating) {
-  if (rating == null || rating === "") return "";
-  const num = Number(rating);
-  if (!Number.isNaN(num) && num > 0 && num <= 5) {
-    const filled = Math.round(num);
-    return `${"★".repeat(filled)}${"☆".repeat(5 - filled)} (${num}/5)`;
+function resolveAssetPath(src, baseDir) {
+  if (!src) return IMAGE_PATHS.placeholder;
+  if (/^(https?:\/\/|data:|\/|img\/)/i.test(src)) {
+    return src;
   }
-  return String(rating);
+  return `${baseDir}${src}`;
 }
 
-function createBookDetailCard(book, isSelected) {
-  let card;
-  try {
-    card = new BookCard(book);
-  } catch {
-    card = document.createElement("article");
-    card.className = "book-card";
-  }
-
-  card.classList.add("book-card");
-
-  const ratingText = formatRating(book.rating);
-  const pagesText =
-    book.pageCount != null && book.pageCount !== ""
-      ? `${escapeHtml(book.pageCount)} pages`
-      : "";
-  const coverHtml = book.cover
-    ? `
-      <div class="book-card-media">
-        <img
-          class="cover"
-          src="${escapeHtml(book.cover)}"
-          alt="${escapeHtml(book.title || "Book")} cover"
-          loading="lazy"
-        />
-      </div>
-    `
-    : "";
-
-  card.innerHTML = `
-    <div class="book-card-content">
-      <div class="book-card-top">
-        <div class="book-card-text">
-          <div class="book-card-header">
-            <h3 class="title">${escapeHtml(book.title || "Untitled")}</h3>
-            ${book.author ? `<span class="author">by ${escapeHtml(book.author)}</span>` : ""}
-          </div>
-          <div class="book-card-meta">
-            ${ratingText ? `<span class="rating">${escapeHtml(ratingText)}</span>` : ""}
-            ${pagesText ? `<span class="badge">${pagesText}</span>` : ""}
-          </div>
-        </div>
-        ${coverHtml}
-      </div>
-      <div class="book-card-review">
-        ${book.review ? `<p class="review">${escapeHtml(book.review)}</p>` : `<p class="review">No review added yet.</p>`}
-      </div>
-    </div>
-  `;
-
-  if (typeof card.setSelected === "function") {
-    card.setSelected(isSelected);
-  } else {
-    card.classList.toggle("selected", isSelected);
-    card.classList.toggle("hidden", !isSelected);
-  }
-
-  return card;
+function attachImageFallback(img, fallbackSrc = IMAGE_PATHS.placeholder) {
+  img.addEventListener('error', () => {
+    if (img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = 'true';
+    img.src = fallbackSrc;
+  });
 }
 
-function resolvePageKey(pageOrKey) {
-  if (PAGE_ELEMENT_IDS[pageOrKey]) return pageOrKey;
-  const entry = Object.entries(PAGE_ELEMENT_IDS).find(([, elId]) => elId === pageOrKey);
-  return entry ? entry[0] : null;
-}
+const navButtons = document.querySelectorAll('.nav-btn');
+const pages = document.querySelectorAll('.page');
 
-function showPage(pageOrKey) {
-  const pageKey = resolvePageKey(pageOrKey);
-  if (!pageKey) return;
-
-  const targetPageId = PAGE_ELEMENT_IDS[pageKey];
-  const pages = [...document.querySelectorAll(".page")];
-  const navButtons = [...document.querySelectorAll(".nav-button")];
-
+function showPage(name) {
   pages.forEach((page) => {
-    page.classList.toggle("hidden", page.id !== targetPageId);
+    page.classList.toggle('active', page.id === `page-${name}`);
   });
 
   navButtons.forEach((btn) => {
-    const btnKey = btn.dataset.page || btn.id;
-    btn.classList.toggle("selected", btnKey === pageKey || btn.dataset.page === targetPageId);
-  });
-}
-
-async function loadPages() {
-  const mainEl = document.querySelector(".main");
-  if (!mainEl) return;
-
-  const htmlFragments = await Promise.all(
-    PAGE_FILES.map(async ({ key, url }) => {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`Failed to load ${url} (${response.status})`);
-      return { key, html: await response.text() };
-    })
-  );
-
-  mainEl.innerHTML = htmlFragments.map(({ html }) => html).join("\n");
-}
-
-function setupSplitSelection(listContainer, detailsContainer, itemSelector, infoSelector, activeId) {
-  const items = [...listContainer.querySelectorAll(itemSelector)];
-  const infos = [...detailsContainer.querySelectorAll(infoSelector)];
-
-  function selectById(id) {
-    items.forEach((item) => {
-      item.classList.toggle("selected", item.dataset.id === id);
-    });
-    infos.forEach((info) => {
-      const isMatch = info.dataset.id === id;
-      if (typeof info.setSelected === "function") {
-        info.setSelected(isMatch);
-      } else {
-        info.classList.toggle("selected", isMatch);
-        info.classList.toggle("hidden", !isMatch);
-      }
-    });
-  }
-
-  listContainer.addEventListener("click", (event) => {
-    const clickedItem = event.target.closest(itemSelector);
-    if (!clickedItem || !listContainer.contains(clickedItem)) return;
-    selectById(clickedItem.dataset.id);
-  });
-
-  if (activeId) {
-    selectById(activeId);
-  }
-}
-
-async function loadGames() {
-  const navContainer = document.getElementById("game-nav-list");
-  const detailsContainer = document.getElementById("game-details-list");
-  if (!navContainer || !detailsContainer) return;
-
-  const response = await fetch(GAMES_JSON_PATH);
-  if (!response.ok) throw new Error(`Failed to load games.json (${response.status})`);
-  const games = await response.json();
-
-  navContainer.innerHTML = "";
-  detailsContainer.innerHTML = "";
-
-  const navFragment = document.createDocumentFragment();
-  const cardsFragment = document.createDocumentFragment();
-
-  games.forEach((game, index) => {
-    const isFirst = index === 0;
-    const gameId = String(game.id ?? index);
-
-    const navItem = document.createElement("div");
-    navItem.className = `game-item ${escapeHtml(game.id || "")}${isFirst ? " selected" : ""}`.trim();
-    navItem.dataset.id = gameId;
-    navItem.textContent = game.navLabel || game.title || `Game ${index + 1}`;
-    navFragment.appendChild(navItem);
-
-    const card = new GameCard(game);
-    card.dataset.id = gameId;
-    card.setSelected(isFirst);
-    cardsFragment.appendChild(card);
-  });
-
-  navContainer.appendChild(navFragment);
-  detailsContainer.appendChild(cardsFragment);
-
-  if (games.length > 0) {
-    setupSplitSelection(
-      navContainer,
-      detailsContainer,
-      ".game-item",
-      ".game-card",
-      String(games[0].id ?? 0)
-    );
-  }
-}
-
-function getSelectedFields() {
-  return [...document.querySelectorAll('input[name="field"]:checked')]
-    .map((input) => input.value);
-}
-
-function bookMatches(book, query, fields) {
-  if (!query) return true;
-  if (fields.length === 0) return false;
-
-  return fields.some((field) => {
-    const value = book[field];
-    if (value == null) return false;
-    return String(value).toLowerCase().includes(query);
-  });
-}
-
-function sortBooks(books, sortField, sortOrder = "asc") {
-  return [...books].sort((a, b) => {
-    let valA = a[sortField];
-    let valB = b[sortField];
-
-    let comparison = 0;
-    if (typeof valA === "string" || typeof valB === "string") {
-      valA = valA ? String(valA).toLowerCase() : "";
-      valB = valB ? String(valB).toLowerCase() : "";
-      comparison = valA.localeCompare(valB);
+    if (btn.dataset.page === name) {
+      btn.setAttribute('aria-current', 'page');
     } else {
-      comparison = (Number(valA) || 0) - (Number(valB) || 0);
-    }
-
-    return sortOrder === "desc" ? -comparison : comparison;
-  });
-}
-
-function renderBookSplit(books, listContainer, detailsContainer) {
-  const navFragment = document.createDocumentFragment();
-  const cardsFragment = document.createDocumentFragment();
-
-  books.forEach((book, index) => {
-    const bookId = String(book.id ?? index);
-    const isFirst = index === 0;
-
-    const navItem = document.createElement("div");
-    navItem.className = `book-item${isFirst ? " selected" : ""}`;
-    navItem.dataset.id = bookId;
-    navItem.textContent = book.title || `Book ${index + 1}`;
-    navFragment.appendChild(navItem);
-
-    const card = createBookDetailCard(book, isFirst);
-    card.dataset.id = bookId;
-    cardsFragment.appendChild(card);
-  });
-
-  listContainer.replaceChildren(navFragment);
-  detailsContainer.replaceChildren(cardsFragment);
-
-  if (books.length === 0) {
-    detailsContainer.innerHTML = `<p class="desc">No matching books found.</p>`;
-    return;
-  }
-
-  setupSplitSelection(
-    listContainer,
-    detailsContainer,
-    ".book-item",
-    ".book-card",
-    String(books[0].id ?? 0)
-  );
-}
-
-function filterBooks(books) {
-  const query = document.querySelector(".books-search")?.value.trim().toLowerCase() ?? "";
-  const fields = getSelectedFields();
-  const sortField = document.querySelector('input[name="sort"]:checked')?.value ?? "title";
-  const sortOrder = document.querySelector('input[name="order"]:checked')?.value ?? "asc";
-  const listContainer =
-    document.getElementById("book-nav-list") || document.querySelector(".book-list");
-  const detailsContainer =
-    document.getElementById("book-details-list") || document.querySelector(".books-section");
-  const booksCount = document.querySelector(".books-count");
-
-  const matchedBooks = books.filter((book) => bookMatches(book, query, fields));
-
-  if (booksCount) {
-    booksCount.textContent =
-      matchedBooks.length === books.length
-        ? `${books.length} books`
-        : `${matchedBooks.length} of ${books.length} books`;
-  }
-
-  const sortedBooks = sortBooks(matchedBooks, sortField, sortOrder);
-
-  if (listContainer && detailsContainer) {
-    renderBookSplit(sortedBooks, listContainer, detailsContainer);
-  } else if (detailsContainer) {
-    const fragment = document.createDocumentFragment();
-    sortedBooks.forEach((book, index) => {
-      const card = createBookDetailCard(book, index === 0);
-      fragment.appendChild(card);
-    });
-    detailsContainer.replaceChildren(fragment);
-  }
-}
-
-function setupDropdownCloseHandler() {
-  if (dropdownCloseInitialized) return;
-  dropdownCloseInitialized = true;
-
-  document.addEventListener("click", (event) => {
-    const dropdowns = document.querySelectorAll(".books-fields, .books-sort, .books-order");
-    dropdowns.forEach((dropdown) => {
-      if (dropdown.hasAttribute("open") && !dropdown.contains(event.target)) {
-        dropdown.removeAttribute("open");
-      }
-    });
-  });
-}
-
-async function loadBooksShelf() {
-  const detailsContainer =
-    document.getElementById("book-details-list") || document.querySelector(".books-section");
-  if (!detailsContainer) return;
-
-  setupDropdownCloseHandler();
-
-  const response = await fetch(BOOKS_JSON_PATH);
-  if (!response.ok) throw new Error(`Failed to load books.json (${response.status})`);
-  const books = await response.json();
-
-  document.querySelector(".books-search")?.addEventListener("input", () => filterBooks(books));
-  document.querySelector(".books-fields-list")?.addEventListener("change", () => filterBooks(books));
-  document.querySelector(".books-sort-list")?.addEventListener("change", () => filterBooks(books));
-  document.querySelector(".books-order-list")?.addEventListener("change", () => filterBooks(books));
-
-  filterBooks(books);
-}
-
-function setupNavigation() {
-  showPage("home");
-
-  document.querySelector(".nav")?.addEventListener("click", (event) => {
-    const btn = event.target.closest(".nav-button");
-    if (!btn) return;
-    const target = btn.dataset.page || btn.id;
-    if (target) showPage(target);
-  });
-
-  document.querySelectorAll("[data-target-page], #home .item-container").forEach((el) => {
-    el.addEventListener("click", () => {
-      const target = el.dataset.targetPage || el.id;
-      if (target) showPage(target);
-    });
-  });
-}
-
-async function init() {
-  const mainEl = document.querySelector(".main");
-  try {
-    await loadPages();
-    setupNavigation();
-    await Promise.all([loadGames(), loadBooksShelf()]);
-  } catch (err) {
-    console.error("Initialization error:", err);
-    if (mainEl) {
-      mainEl.innerHTML = `<p class="desc">Unable to load site content (${escapeHtml(err.message)}). Check file paths and ensure you are running on a local server.</p>`;
-    }
-  }
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init);
-} else {
-  init();
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  // Create the lightbox overlay once and append it to the body
-  const overlay = document.createElement("div");
-  overlay.className = "game-lightbox-overlay";
-  overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Expanded game image view");
-
-  const enlargedImg = document.createElement("img");
-  enlargedImg.className = "game-lightbox-img";
-  overlay.appendChild(enlargedImg);
-
-  document.body.appendChild(overlay);
-
-  const openLightbox = (sourceEl) => {
-    // Support either an <img> tag directly or a container holding an <img>
-    const targetImg = sourceEl.tagName === "IMG" ? sourceEl : sourceEl.querySelector("img");
-    const src = targetImg?.src || sourceEl.dataset.fullSrc;
-    if (!src) return;
-
-    enlargedImg.src = src;
-    enlargedImg.alt = targetImg?.alt || "Expanded game image";
-    overlay.classList.add("is-open");
-    document.body.style.overflow = "hidden"; // Prevent background scroll while open
-  };
-
-  const closeLightbox = () => {
-    overlay.classList.remove("is-open");
-    enlargedImg.src = "";
-    document.body.style.overflow = "";
-  };
-
-  // Delegate clicks so dynamically added .game-card-img elements work too
-  document.addEventListener("click", (event) => {
-    if (overlay.contains(event.target)) {
-      closeLightbox();
-      return;
-    }
-
-    const clickedCardImg = event.target.closest(".game-card-img");
-    if (clickedCardImg) {
-      openLightbox(clickedCardImg);
+      btn.removeAttribute('aria-current');
     }
   });
+}
 
-  // Allow closing with the Escape key
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && overlay.classList.contains("is-open")) {
-      closeLightbox();
-    }
+navButtons.forEach((btn) => {
+  btn.addEventListener('click', () => showPage(btn.dataset.page));
+});
+
+document.querySelectorAll('[data-go]').forEach((el) => {
+  el.addEventListener('click', () => showPage(el.dataset.go));
+});
+
+// Project category filtering (includes dynamically rendered game cards)
+const filterButtons = document.querySelectorAll('.filter-btn');
+
+function applyProjectFilter(filter) {
+  const projectCards = document.querySelectorAll('#page-projects .card[data-category]');
+  projectCards.forEach((card) => {
+    const match = filter === 'all' || card.dataset.category === filter;
+    card.style.display = match ? '' : 'none';
+  });
+}
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+    filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    applyProjectFilter(filter);
   });
 });
+
+function formatStars(rating) {
+  const safe = Math.max(0, Math.min(5, Number(rating) || 0));
+  return '★'.repeat(safe) + '☆'.repeat(5 - safe);
+}
+
+function renderGames(games) {
+  const container = document.getElementById('games-container');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  games.forEach((game) => {
+    const card = document.createElement('article');
+    card.className = 'card span-6';
+    card.dataset.category = 'games';
+
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'eyebrow';
+    eyebrow.textContent = `Games · ${game.navLabel || game.id}`;
+
+    const title = document.createElement('h3');
+    title.textContent = game.title;
+
+    card.append(eyebrow, title);
+
+    (game.paragraphs || []).forEach((text) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      card.appendChild(p);
+    });
+
+    if (Array.isArray(game.images) && game.images.length > 0) {
+      const gallery = document.createElement('div');
+      gallery.className = 'game-gallery';
+
+      game.images.forEach((imgData) => {
+        const img = document.createElement('img');
+        img.src = resolveAssetPath(imgData.src, IMAGE_PATHS.gamesDir);
+        img.alt = imgData.alt || game.title;
+        img.loading = 'lazy';
+        attachImageFallback(img);
+        gallery.appendChild(img);
+      });
+
+      card.appendChild(gallery);
+    }
+
+    if (game.repoUrl) {
+      const link = document.createElement('a');
+      link.className = 'card-link';
+      link.href = game.repoUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = `${game.repoText || 'View code'} →`;
+      card.appendChild(link);
+    }
+
+    container.appendChild(card);
+  });
+
+  const gamesCountEl = document.getElementById('home-games-count');
+  const gamesPreviewEl = document.getElementById('home-games-preview');
+  if (gamesCountEl) gamesCountEl.textContent = String(games.length);
+  if (gamesPreviewEl) {
+    gamesPreviewEl.textContent = games.slice(0, 2).map((g) => g.navLabel || g.title).join(', ') || 'None';
+  }
+}
+
+function renderBooks(books) {
+  const container = document.getElementById('books-container');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  books.forEach((book) => {
+    const card = document.createElement('article');
+    card.className = 'card span-6 book-card';
+
+    const top = document.createElement('div');
+    top.className = 'book-top';
+
+    const cover = document.createElement('img');
+    cover.className = 'book-cover';
+    cover.src = resolveAssetPath(book.cover, IMAGE_PATHS.coversDir);
+    cover.alt = `${book.title} cover`;
+    cover.loading = 'lazy';
+    attachImageFallback(cover);
+
+    const meta = document.createElement('div');
+    meta.className = 'book-meta';
+
+    const title = document.createElement('h3');
+    title.textContent = book.title;
+
+    const author = document.createElement('p');
+    author.textContent = book.author;
+
+    const rating = document.createElement('div');
+    rating.className = 'book-rating';
+    rating.textContent = `${formatStars(book.rating)} (${book.rating}/5)`;
+
+    meta.append(title, author, rating);
+    top.append(cover, meta);
+
+    const review = document.createElement('p');
+    review.className = 'book-review';
+    review.textContent = book.review;
+
+    card.append(top, review);
+    container.appendChild(card);
+  });
+
+  const booksCountEl = document.getElementById('home-books-count');
+  const booksPreviewEl = document.getElementById('home-books-preview');
+  if (booksCountEl) booksCountEl.textContent = String(books.length);
+  if (booksPreviewEl) {
+    booksPreviewEl.textContent = books.slice(0, 2).map((b) => b.title).join(', ') || 'None';
+  }
+}
+
+function renderRecipes(recipes) {
+  const container = document.getElementById('recipes-container');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  recipes.forEach((recipe) => {
+    const card = document.createElement('article');
+    card.className = 'card span-4';
+
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'eyebrow';
+    eyebrow.textContent = recipe.category || 'Recipe';
+
+    const title = document.createElement('h3');
+    title.textContent = recipe.title;
+
+    const notes = document.createElement('p');
+    notes.textContent = recipe.notes || '';
+
+    const tags = document.createElement('div');
+    tags.className = 'tags';
+
+    if (recipe.time) {
+      const timeTag = document.createElement('span');
+      timeTag.className = 'tag';
+      timeTag.textContent = recipe.time;
+      tags.appendChild(timeTag);
+    }
+
+    card.append(eyebrow, title, notes, tags);
+    container.appendChild(card);
+  });
+
+  const recipesCountEl = document.getElementById('home-recipes-count');
+  const recipesPreviewEl = document.getElementById('home-recipes-preview');
+  if (recipesCountEl) recipesCountEl.textContent = String(recipes.length);
+  if (recipesPreviewEl) {
+    recipesPreviewEl.textContent = recipes.slice(0, 2).map((r) => r.title).join(', ') || 'None';
+  }
+}
+
+async function loadJsonSafe(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`Failed to load ${path}`);
+  return res.json();
+}
+
+async function loadData() {
+  const [gamesRes, booksRes, recipesRes] = await Promise.allSettled([
+    loadJsonSafe('data/games.json'),
+    loadJsonSafe('data/books.json'),
+    loadJsonSafe('data/recipes.json'),
+  ]);
+
+  const fallbackMsg = 'Could not load JSON data. Run a local server (e.g. python -m http.server) so fetch() works.';
+
+  if (gamesRes.status === 'fulfilled') {
+    renderGames(gamesRes.value);
+  } else {
+    const gamesContainer = document.getElementById('games-container');
+    if (gamesContainer) gamesContainer.innerHTML = `<div class="error-note span-12">${fallbackMsg}</div>`;
+    console.error(gamesRes.reason);
+  }
+
+  if (booksRes.status === 'fulfilled') {
+    renderBooks(booksRes.value);
+  } else {
+    const booksContainer = document.getElementById('books-container');
+    if (booksContainer) booksContainer.innerHTML = `<div class="error-note span-12">${fallbackMsg}</div>`;
+    console.error(booksRes.reason);
+  }
+
+  if (recipesRes.status === 'fulfilled') {
+    renderRecipes(recipesRes.value);
+  } else {
+    const recipesContainer = document.getElementById('recipes-container');
+    if (recipesContainer) recipesContainer.innerHTML = `<div class="error-note span-12">Add a recipes.json file to render recipes here.</div>`;
+    console.error(recipesRes.reason);
+  }
+
+  const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+  applyProjectFilter(activeFilter);
+}
+
+loadData();

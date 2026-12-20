@@ -1,21 +1,212 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>portfolio</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
-  <div class="nav">
-    <button class="nav-button selected" id="home">home</button>
-    <button class="nav-button" id="games">games</button>
-    <button class="nav-button" id="books">books</button>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <div class="brand-name">mary parker</div>
+        <div class="brand-role">software engineer ii</div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn" data-page="home" aria-current="page">home</button>
+        <button class="nav-btn" data-page="projects">projects</button>
+        <button class="nav-btn" data-page="hobbies">hobbies</button>
+      </nav>
+
+      <div class="sidebar-footer">december 2026</div>
+    </aside>
+
+    <main class="main">
+
+      <!-- HOME -->
+      <section id="page-home" class="page active" aria-label="Home">
+        <div class="page-header">
+          <h1>home</h1>
+          <p>what I make and what I enjoy.</p>
+        </div>
+
+        <div class="bento">
+          <article class="card span-8">
+            <span class="eyebrow">about me</span>
+            <p>
+                I'm a full-time software engineer based in Rhode Island with over three years of experience, spending my free time making indie games in Godot and Unity and building game mods. Outside of work, I enjoy prototyping small game ideas, experimenting with gameplay mechanics and pixel art, and creating mods that expand the games I play.
+            </p>
+          </article>
+
+          <article class="card span-4">
+            <span class="eyebrow">snapshot</span>
+            <ul class="mini-list">
+              <li><span>location</span><span>rhode island</span></li>
+              <li><span>games</span><span id="home-games-count">—</span></li>
+              <li><span>books</span><span id="home-books-count">—</span></li>
+              <li><span>recipes</span><span id="home-recipes-count">—</span></li>
+            </ul>
+          </article>
+
+          <article class="card span-6">
+            <span class="eyebrow">projects</span>
+            <ul class="mini-list">
+              <li><span>websites</span><span>miscellaneous sites</span></li>
+              <li><span>games</span><span>fun ideas i had</span></li>
+              <li><span>mods</span><span>various side-quests</span></li>
+            </ul>
+            <button class="card-link" data-go="projects">VIEW PROJECTS</button>
+          </article>
+
+          <article class="card span-6">
+            <span class="eyebrow">hobbies</span>
+            <ul class="mini-list">
+              <li><span>recipes</span>comfort slop</span></li>
+              <li><span>snowboarding</span>my pro-athlete awakening</li>
+              <li><span>bookshelf</span>books ive read and what i thought</li>
+              <li><span>pixel art</span>game assets</li>
+            </ul>
+            <button class="card-link" data-go="hobbies">VIEW HOBBIES</button>
+          </article>
+        </div>
+      </section>
+
+
+      <!-- PROJECTS -->
+      <section id="page-projects" class="page" aria-label="Projects">
+        <div class="page-header">
+          <h1>projects</h1>
+          <p>pebsites, games, and mods.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="filter-btn active" data-filter="all">all</button>
+          <button class="filter-btn" data-filter="websites">websites</button>
+          <button class="filter-btn" data-filter="games">games</button>
+          <button class="filter-btn" data-filter="mods">mods</button>
+        </div>
+
+        <div id="projects-bento" class="bento">
+          <article class="card span-6" data-category="websites">
+            <span class="eyebrow">websites</span>
+            <h3>placeholder name</h3>
+            <p>placeholder description.</p>
+            <div class="tags">
+              <span class="tag">HTML</span>
+              <span class="tag">CSS</span>
+              <span class="tag">JS</span>
+            </div>
+          </article>
+
+          <article class="card span-6" data-category="mods">
+            <span class="eyebrow">mods</span>
+            <h3>placeholder name</h3>
+            <p>placeholder description.</p>
+            <div class="tags">
+              <span class="tag">MOD</span>
+              <span class="tag">MINECRAFT</span>
+            </div>
+          </article>
+
+          <article class="card span-6" data-category="mods">
+            <span class="eyebrow">mods</span>
+            <h3>placeholder name</h3>
+            <p>placeholder description.</p>
+            <div class="tags">
+              <span class="tag">MOD</span>
+              <span class="tag">VINTAGE STORY</span>
+            </div>
+          </article>
+
+          <!-- Games from games.json are injected here -->
+          <div id="games-container" class="span-12 bento-subgrid"></div>
+        </div>
+      </section>
+
+
+      <!-- HOBBIES -->
+      <section id="page-hobbies" class="page" aria-label="Hobbies">
+        <div class="page-header">
+          <h1>hobbies</h1>
+          <p>some things ive been getting into.</p>
+        </div>
+
+        <div class="hobby-sections">
+          <!-- BOOKS -->
+          <section class="hobby-group" aria-labelledby="hobby-books-heading">
+            <div class="group-header">
+              <h2 id="hobby-books-heading">my bookshelf</h2>
+            </div>
+            <div id="books-container" class="bento"></div>
+          </section>
+
+          <!-- RECIPES -->
+          <section class="hobby-group" aria-labelledby="hobby-recipes-heading">
+            <div class="group-header">
+              <h2 id="hobby-recipes-heading">recipes</h2>
+              <p>comfort slop.</p>
+            </div>
+            <div id="recipes-container" class="bento"></div>
+          </section>
+
+          <!-- SNOWBOARDING -->
+          <section class="hobby-group" aria-labelledby="hobby-snowboarding-heading">
+            <div class="group-header">
+              <h2 id="hobby-snowboarding-heading">snowboarding</h2>
+              <p>progression, board setup, and places I've ridden.</p>
+            </div>
+            <div class="bento">
+              <article class="card span-6">
+                <span class="eyebrow">progression</span>
+                <h3>placeholder</h3>
+                <p>insert cool video here or something.</p>
+              </article>
+
+              <article class="card span-6">
+                <span class="eyebrow">board</span>
+                <h3>board info</h3>
+                <ul class="mini-list">
+                  <li><span>profile</span><span>rocker</span></li>
+                  <li><span>size</span><span>171 cm</span></li>
+                  <li><span>shape</span><span>twin</span></li>
+                  <li><span>stance</span><span>goofy</span></li>
+                </ul>
+              </article>
+
+              <article class="card span-12">
+                <span class="eyebrow">locations</span>
+                <h3>places ive been - season one</h3>
+                <div class="tags">
+                  <span class="tag">Pats Peak - Henniker, NH</span>
+                  <span class="tag">Wachusett Mountain - Westminster, MA</span>
+                  <span class="tag">Yawgoo Valley - Exeter, MA</span>
+                  <span class="tag">Sunday River Resort - Newry, ME</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- PIXEL ART -->
+          <section class="hobby-group" aria-labelledby="hobby-pixel-heading">
+            <div class="group-header">
+              <h2 id="hobby-pixel-heading">pixel art</h2>
+              <p>sprites, tilesets, and various game assets.</p>
+            </div>
+            <div class="bento">
+              <article class="card span-12">
+                <span class="eyebrow">placeholder</span>
+                <h3>game assets</h3>
+                <div class="pixel-box">pngs here</div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <div class="main"></div>
-
-  <script type="module" src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

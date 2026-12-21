@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>portfolio · hobbies</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="hobbies">
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <div class="brand-name">mary parker</div>
+        <div class="brand-role">software engineer ii</div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-btn" href="index.html">home</a>
+        <a class="nav-btn" href="projects.html">projects</a>
+        <a class="nav-btn" href="hobbies.html" aria-current="page">hobbies</a>
+      </nav>
+
+      <div class="sidebar-footer">december 2026</div>
+    </aside>
+
+    <main class="main">
+      <section id="page-hobbies" class="page active" aria-label="Hobbies">
+        <div class="page-header">
+          <h1>hobbies</h1>
+          <p>some things ive been getting into.</p>
+        </div>
+
+        <div class="hobbies-bento-master">
+          <!-- RECIPES -->
+          <section class="bento-group bento-group--recipes span-12" aria-labelledby="hobby-recipes-heading">
+            <header class="bento-group-head">
+              <div>
+                <span class="eyebrow">recipes</span>
+              </div>
+              <span class="group-meta">comfort slop</span>
+            </header>
+
+            <div id="recipes-container" class="bento bento--compact"></div>
+          </section>
+
+          <!-- BOOKS -->
+          <section class="bento-group bento-group--books span-12" aria-labelledby="hobby-books-heading">
+            <header class="bento-group-head">
+              <div>
+                <span class="eyebrow">bookshelf</span>
+              </div>
+              <span class="group-meta">some books ive read and what i think.</span>
+            </header>
+
+            <div id="books-container" class="bento bento--compact"></div>
+          </section>
+
+          <!-- SNOWBOARDING -->
+          <section class="bento-group bento-group--snow span-7" aria-labelledby="hobby-snowboarding-heading">
+            <header class="bento-group-head">
+              <div>
+                <span class="eyebrow">snowboarding</span>
+              </div>
+              <span class="group-meta">my journey so far</span>
+            </header>
+
+            <div class="bento bento--compact">
+              <article class="card span-6">
+                <span class="eyebrow">progression</span>
+                <h3>placeholder</h3>
+                <p>insert cool video here or something.</p>
+              </article>
+
+              <article class="card span-6">
+                <span class="eyebrow">board</span>
+                <h3>board info</h3>
+                <ul class="mini-list">
+                  <li><span>profile</span><span>rocker</span></li>
+                  <li><span>size</span><span>171 cm</span></li>
+                  <li><span>shape</span><span>twin</span></li>
+                  <li><span>stance</span><span>goofy</span></li>
+                </ul>
+              </article>
+
+              <article class="card span-12">
+                <span class="eyebrow">season one (2025)</span>
+                <div class="tags">
+                  <span class="tag">Pats Peak, NH</span>
+                  <span class="tag">Wachusett, MA</span>
+                  <span class="tag">Yawgoo Valley, RI</span>
+                  <span class="tag">Sunday River, ME</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- PIXEL ART -->
+        <section class="bento-group bento-group--pixel span-5" aria-labelledby="hobby-pixel-heading">
+        <header class="bento-group-head">
+            <div>
+            <span class="eyebrow">pixel art</span>
+            </div>
+            <span class="group-meta">mostly game assets</span>
+        </header>
+
+        <div class="bento bento--compact">
+            <article class="card span-6">
+            <span class="eyebrow">tilesets</span>
+            <div class="pixel-box">tilesets here</div>
+            </article>
+
+            <article class="card span-6">
+            <span class="eyebrow">sprites</span>
+            <div class="pixel-box">sprites here</div>
+            </article>
+
+            <article class="card span-6">
+            <span class="eyebrow">animations</span>
+            <div class="pixel-box">animations here</div>
+            </article>
+
+            <article class="card span-6">
+            <span class="eyebrow">ui</span>
+            <div class="pixel-box">ui here</div>
+            </article>
+        </div>
+        </section>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- image preview -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

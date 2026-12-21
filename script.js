@@ -10,6 +10,11 @@ const PROJECT_COLORS = {
   mods: '#7b7267',     // lichen
 };
 
+const STATIC_PROJECT_COUNTS = {
+  websites: 1,
+  mods: 2,
+};
+
 function resolveAssetPath(src, baseDir) {
   if (!src) return IMAGE_PATHS.placeholder;
   if (/^(https?:\/\/|data:|\/|img\/)/i.test(src)) {
@@ -26,32 +31,7 @@ function attachImageFallback(img, fallbackSrc = IMAGE_PATHS.placeholder) {
   });
 }
 
-const navButtons = document.querySelectorAll('.nav-btn');
-const pages = document.querySelectorAll('.page');
-
-function showPage(name) {
-  pages.forEach((page) => {
-    page.classList.toggle('active', page.id === `page-${name}`);
-  });
-
-  navButtons.forEach((btn) => {
-    if (btn.dataset.page === name) {
-      btn.setAttribute('aria-current', 'page');
-    } else {
-      btn.removeAttribute('aria-current');
-    }
-  });
-}
-
-navButtons.forEach((btn) => {
-  btn.addEventListener('click', () => showPage(btn.dataset.page));
-});
-
-document.querySelectorAll('[data-go]').forEach((el) => {
-  el.addEventListener('click', () => showPage(el.dataset.go));
-});
-
-// Project category filtering (includes dynamically rendered game cards)
+// Project category filtering (projects.html)
 const filterButtons = document.querySelectorAll('.filter-btn');
 
 function applyProjectFilter(filter) {
@@ -75,16 +55,22 @@ function formatStars(rating) {
   return '★'.repeat(safe) + '☆'.repeat(5 - safe);
 }
 
-function getProjectCounts() {
+function getProjectCounts(gamesCount = 0) {
   const cards = document.querySelectorAll('#page-projects .card[data-category]');
-  const counts = { games: 0, websites: 0, mods: 0 };
+  if (cards.length > 0) {
+    const counts = { games: 0, websites: 0, mods: 0 };
+    cards.forEach((card) => {
+      const cat = card.dataset.category;
+      if (cat in counts) counts[cat] += 1;
+    });
+    return counts;
+  }
 
-  cards.forEach((card) => {
-    const cat = card.dataset.category;
-    if (cat in counts) counts[cat] += 1;
-  });
-
-  return counts;
+  return {
+    websites: STATIC_PROJECT_COUNTS.websites,
+    mods: STATIC_PROJECT_COUNTS.mods,
+    games: gamesCount,
+  };
 }
 
 function polarToCartesian(cx, cy, r, angleDeg) {
@@ -107,11 +93,11 @@ function describeSlice(cx, cy, r, startAngle, endAngle) {
   ].join(' ');
 }
 
-function renderProjectsPie() {
+function renderProjectsPie(gamesCount = 0) {
   const wrap = document.getElementById('projects-pie');
   if (!wrap) return;
 
-  const counts = getProjectCounts();
+  const counts = getProjectCounts(gamesCount);
   const slices = [
     { key: 'websites', value: counts.websites, color: PROJECT_COLORS.websites },
     { key: 'games', value: counts.games, color: PROJECT_COLORS.games },
@@ -171,58 +157,58 @@ function renderProjectsPie() {
 
 function renderGames(games) {
   const container = document.getElementById('games-container');
-  if (!container) return;
+  if (container) {
+    container.innerHTML = '';
 
-  container.innerHTML = '';
+    games.forEach((game) => {
+      const card = document.createElement('article');
+      card.className = 'card span-6';
+      card.dataset.category = 'games';
 
-  games.forEach((game) => {
-    const card = document.createElement('article');
-    card.className = 'card span-6';
-    card.dataset.category = 'games';
+      const eyebrow = document.createElement('span');
+      eyebrow.className = 'eyebrow';
+      eyebrow.textContent = `Games · ${game.navLabel || game.id}`;
 
-    const eyebrow = document.createElement('span');
-    eyebrow.className = 'eyebrow';
-    eyebrow.textContent = `Games · ${game.navLabel || game.id}`;
+      const title = document.createElement('h3');
+      title.textContent = game.title;
 
-    const title = document.createElement('h3');
-    title.textContent = game.title;
+      card.append(eyebrow, title);
 
-    card.append(eyebrow, title);
-
-    (game.paragraphs || []).forEach((text) => {
-      const p = document.createElement('p');
-      p.textContent = text;
-      card.appendChild(p);
-    });
-
-    if (Array.isArray(game.images) && game.images.length > 0) {
-      const gallery = document.createElement('div');
-      gallery.className = 'game-gallery';
-
-      game.images.forEach((imgData) => {
-        const img = document.createElement('img');
-        img.src = resolveAssetPath(imgData.src, IMAGE_PATHS.gamesDir);
-        img.alt = imgData.alt || game.title;
-        img.loading = 'lazy';
-        attachImageFallback(img);
-        gallery.appendChild(img);
+      (game.paragraphs || []).forEach((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        card.appendChild(p);
       });
 
-      card.appendChild(gallery);
-    }
+      if (Array.isArray(game.images) && game.images.length > 0) {
+        const gallery = document.createElement('div');
+        gallery.className = 'game-gallery';
 
-    if (game.repoUrl) {
-      const link = document.createElement('a');
-      link.className = 'card-link';
-      link.href = game.repoUrl;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = `${game.repoText || 'View code'} →`;
-      card.appendChild(link);
-    }
+        game.images.forEach((imgData) => {
+          const img = document.createElement('img');
+          img.src = resolveAssetPath(imgData.src, IMAGE_PATHS.gamesDir);
+          img.alt = imgData.alt || game.title;
+          img.loading = 'lazy';
+          attachImageFallback(img);
+          gallery.appendChild(img);
+        });
 
-    container.appendChild(card);
-  });
+        card.appendChild(gallery);
+      }
+
+      if (game.repoUrl) {
+        const link = document.createElement('a');
+        link.className = 'card-link';
+        link.href = game.repoUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `${game.repoText || 'View code'} →`;
+        card.appendChild(link);
+      }
+
+      container.appendChild(card);
+    });
+  }
 
   const gamesCountEl = document.getElementById('home-games-count');
   const gamesPreviewEl = document.getElementById('home-games-preview');
@@ -231,52 +217,52 @@ function renderGames(games) {
     gamesPreviewEl.textContent = games.slice(0, 2).map((g) => g.navLabel || g.title).join(', ') || 'None';
   }
 
-  renderProjectsPie();
+  renderProjectsPie(games.length);
 }
 
 function renderBooks(books) {
   const container = document.getElementById('books-container');
-  if (!container) return;
+  if (container) {
+    container.innerHTML = '';
 
-  container.innerHTML = '';
+    books.forEach((book) => {
+      const card = document.createElement('article');
+      card.className = 'card span-6 book-card';
 
-  books.forEach((book) => {
-    const card = document.createElement('article');
-    card.className = 'card span-6 book-card';
+      const top = document.createElement('div');
+      top.className = 'book-top';
 
-    const top = document.createElement('div');
-    top.className = 'book-top';
+      const cover = document.createElement('img');
+      cover.className = 'book-cover';
+      cover.src = resolveAssetPath(book.cover, IMAGE_PATHS.coversDir);
+      cover.alt = `${book.title} cover`;
+      cover.loading = 'lazy';
+      attachImageFallback(cover);
 
-    const cover = document.createElement('img');
-    cover.className = 'book-cover';
-    cover.src = resolveAssetPath(book.cover, IMAGE_PATHS.coversDir);
-    cover.alt = `${book.title} cover`;
-    cover.loading = 'lazy';
-    attachImageFallback(cover);
+      const meta = document.createElement('div');
+      meta.className = 'book-meta';
 
-    const meta = document.createElement('div');
-    meta.className = 'book-meta';
+      const title = document.createElement('h3');
+      title.textContent = book.title;
 
-    const title = document.createElement('h3');
-    title.textContent = book.title;
+      const author = document.createElement('p');
+      author.textContent = book.author;
 
-    const author = document.createElement('p');
-    author.textContent = book.author;
+      const rating = document.createElement('div');
+      rating.className = 'book-rating';
+      rating.textContent = `${formatStars(book.rating)} (${book.rating}/5)`;
 
-    const rating = document.createElement('div');
-    rating.className = 'book-rating';
-    rating.textContent = `${formatStars(book.rating)} (${book.rating}/5)`;
+      meta.append(title, author, rating);
+      top.append(cover, meta);
 
-    meta.append(title, author, rating);
-    top.append(cover, meta);
+      const review = document.createElement('p');
+      review.className = 'book-review';
+      review.textContent = book.review;
 
-    const review = document.createElement('p');
-    review.className = 'book-review';
-    review.textContent = book.review;
-
-    card.append(top, review);
-    container.appendChild(card);
-  });
+      card.append(top, review);
+      container.appendChild(card);
+    });
+  }
 
   const booksCountEl = document.getElementById('home-books-count');
   const booksPreviewEl = document.getElementById('home-books-preview');
@@ -288,37 +274,37 @@ function renderBooks(books) {
 
 function renderRecipes(recipes) {
   const container = document.getElementById('recipes-container');
-  if (!container) return;
+  if (container) {
+    container.innerHTML = '';
 
-  container.innerHTML = '';
+    recipes.forEach((recipe) => {
+      const card = document.createElement('article');
+      card.className = 'card span-4';
 
-  recipes.forEach((recipe) => {
-    const card = document.createElement('article');
-    card.className = 'card span-4';
+      const eyebrow = document.createElement('span');
+      eyebrow.className = 'eyebrow';
+      eyebrow.textContent = recipe.category || 'Recipe';
 
-    const eyebrow = document.createElement('span');
-    eyebrow.className = 'eyebrow';
-    eyebrow.textContent = recipe.category || 'Recipe';
+      const title = document.createElement('h3');
+      title.textContent = recipe.title;
 
-    const title = document.createElement('h3');
-    title.textContent = recipe.title;
+      const notes = document.createElement('p');
+      notes.textContent = recipe.notes || '';
 
-    const notes = document.createElement('p');
-    notes.textContent = recipe.notes || '';
+      const tags = document.createElement('div');
+      tags.className = 'tags';
 
-    const tags = document.createElement('div');
-    tags.className = 'tags';
+      if (recipe.time) {
+        const timeTag = document.createElement('span');
+        timeTag.className = 'tag';
+        timeTag.textContent = recipe.time;
+        tags.appendChild(timeTag);
+      }
 
-    if (recipe.time) {
-      const timeTag = document.createElement('span');
-      timeTag.className = 'tag';
-      timeTag.textContent = recipe.time;
-      tags.appendChild(timeTag);
-    }
-
-    card.append(eyebrow, title, notes, tags);
-    container.appendChild(card);
-  });
+      card.append(eyebrow, title, notes, tags);
+      container.appendChild(card);
+    });
+  }
 
   const recipesCountEl = document.getElementById('home-recipes-count');
   const recipesPreviewEl = document.getElementById('home-recipes-preview');
@@ -369,7 +355,7 @@ async function loadData() {
 
   const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
   applyProjectFilter(activeFilter);
-  renderProjectsPie();
+  renderProjectsPie(gamesRes.status === 'fulfilled' ? gamesRes.value.length : 0);
 }
 
 const lightbox = document.getElementById('lightbox');

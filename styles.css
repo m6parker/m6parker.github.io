@@ -535,8 +535,8 @@ body {
 }
 
 .pie-wrap {
-  width: 84px;
-  height: 84px;
+  width: 144px;
+  height: 144px;
   flex-shrink: 0;
 }
 

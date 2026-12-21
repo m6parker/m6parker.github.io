@@ -14,15 +14,31 @@
         <div class="brand-role">software engineer ii</div>
       </div>
 
-      <nav class="nav">
-        <a class="nav-btn" href="index.html">home</a>
-        <a class="nav-btn" href="projects.html">projects</a>
-        <a class="nav-btn" href="hobbies.html" aria-current="page">hobbies</a>
-      </nav>
+    <nav class="nav" aria-label="Primary">
+    <a class="nav-btn" href="index.html">home</a>
+
+    <div class="nav-group" data-nav-group="projects">
+        <a class="nav-btn nav-parent" href="projects.html">projects</a>
+        <ul class="nav-sublist">
+            <li><a class="nav-sub-btn" href="projects.html?filter=websites">websites</a></li>
+            <li><a class="nav-sub-btn" href="projects.html?filter=games">games</a></li>
+            <li><a class="nav-sub-btn" href="projects.html?filter=mods">mods</a></li>
+        </ul>
+    </div>
+
+    <div class="nav-group" data-nav-group="hobbies">
+        <a class="nav-btn nav-parent" href="hobbies.html" aria-current="page">hobbies</a>
+        <ul class="nav-sublist">
+        <li><a class="nav-sub-btn" href="hobbies.html">recipes</a></li>
+        <li><a class="nav-sub-btn" href="hobbies.html">bookshelf</a></li>
+        <li><a class="nav-sub-btn" href="hobbies.html">snowboarding</a></li>
+        <li><a class="nav-sub-btn" href="hobbies.html">pixel art</a></li>
+        </ul>
+    </div>
+    </nav>
 
       <div class="sidebar-footer">december 2026</div>
     </aside>
-
     <main class="main">
       <section id="page-hobbies" class="page active" aria-label="Hobbies">
         <div class="page-header">

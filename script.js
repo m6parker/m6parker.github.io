@@ -15,6 +15,8 @@ const STATIC_PROJECT_COUNTS = {
   mods: 2,
 };
 
+const VALID_PROJECT_FILTERS = new Set(['all', 'websites', 'games', 'mods']);
+
 function resolveAssetPath(src, baseDir) {
   if (!src) return IMAGE_PATHS.placeholder;
   if (/^(https?:\/\/|data:|\/|img\/)/i.test(src)) {
@@ -42,11 +44,50 @@ function applyProjectFilter(filter) {
   });
 }
 
+function getRequestedProjectFilter() {
+  const params = new URLSearchParams(window.location.search);
+  const paramFilter = params.get('filter');
+  if (paramFilter && VALID_PROJECT_FILTERS.has(paramFilter)) {
+    return paramFilter;
+  }
+  return document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+}
+
+function setActiveProjectFilter(filter, { updateUrl = false } = {}) {
+  const safeFilter = VALID_PROJECT_FILTERS.has(filter) ? filter : 'all';
+
+  filterButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.filter === safeFilter);
+  });
+
+  applyProjectFilter(safeFilter);
+
+  if (updateUrl && document.body.dataset.page === 'projects') {
+    const url = new URL(window.location.href);
+    if (safeFilter === 'all') {
+      url.searchParams.delete('filter');
+    } else {
+      url.searchParams.set('filter', safeFilter);
+    }
+    window.history.replaceState({}, '', url);
+  }
+}
+
 filterButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const filter = btn.dataset.filter;
-    filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
-    applyProjectFilter(filter);
+    setActiveProjectFilter(btn.dataset.filter, { updateUrl: true });
+  });
+});
+
+// If already on projects.html, intercept project sub-link clicks to filter in place
+document.querySelectorAll('.nav-sub-btn[href*="projects.html?filter="]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    if (document.body.dataset.page !== 'projects') return;
+    const targetUrl = new URL(link.href, window.location.href);
+    const filter = targetUrl.searchParams.get('filter');
+    if (!filter || !VALID_PROJECT_FILTERS.has(filter)) return;
+    e.preventDefault();
+    setActiveProjectFilter(filter, { updateUrl: true });
   });
 });
 
@@ -353,8 +394,8 @@ async function loadData() {
     console.error(recipesRes.reason);
   }
 
-  const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
-  applyProjectFilter(activeFilter);
+  const requestedFilter = getRequestedProjectFilter();
+  setActiveProjectFilter(requestedFilter);
   renderProjectsPie(gamesRes.status === 'fulfilled' ? gamesRes.value.length : 0);
 }
 

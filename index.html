@@ -52,18 +52,21 @@
 
           <article class="card span-6">
             <span class="eyebrow">projects</span>
-            <ul class="mini-list">
-              <li><span>websites</span><span>miscellaneous sites</span></li>
-              <li><span>games</span><span>fun ideas i had</span></li>
-              <li><span>mods</span><span>various side-quests</span></li>
-            </ul>
+            <div class="projects-summary">
+              <ul class="mini-list">
+                <li data-project-row="websites"><span>websites</span><span>miscellaneous sites</span></li>
+                <li data-project-row="games"><span>games</span><span>fun ideas i had</span></li>
+                <li data-project-row="mods"><span>mods</span><span>various side-quests</span></li>
+              </ul>
+              <div id="projects-pie" class="pie-wrap" aria-label="Projects breakdown"></div>
+            </div>
             <button class="card-link" data-go="projects">VIEW PROJECTS</button>
           </article>
 
           <article class="card span-6">
             <span class="eyebrow">hobbies</span>
             <ul class="mini-list">
-              <li><span>recipes</span>comfort slop</span></li>
+              <li><span>recipes</span>comfort slop</li>
               <li><span>snowboarding</span>my pro-athlete awakening</li>
               <li><span>bookshelf</span>books ive read and what i thought</li>
               <li><span>pixel art</span>game assets</li>
@@ -207,6 +210,15 @@
     </main>
   </div>
 
+  <!-- image preview -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+  
   <script type="module" src="script.js"></script>
 </body>
 </html>

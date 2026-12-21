@@ -4,6 +4,12 @@ const IMAGE_PATHS = {
   placeholder: 'img/placeholder.png',
 };
 
+const PROJECT_COLORS = {
+  websites: '#9e5338', // terracotta
+  games: '#4d5d46',    // moss
+  mods: '#7b7267',     // lichen
+};
+
 function resolveAssetPath(src, baseDir) {
   if (!src) return IMAGE_PATHS.placeholder;
   if (/^(https?:\/\/|data:|\/|img\/)/i.test(src)) {
@@ -69,6 +75,100 @@ function formatStars(rating) {
   return '★'.repeat(safe) + '☆'.repeat(5 - safe);
 }
 
+function getProjectCounts() {
+  const cards = document.querySelectorAll('#page-projects .card[data-category]');
+  const counts = { games: 0, websites: 0, mods: 0 };
+
+  cards.forEach((card) => {
+    const cat = card.dataset.category;
+    if (cat in counts) counts[cat] += 1;
+  });
+
+  return counts;
+}
+
+function polarToCartesian(cx, cy, r, angleDeg) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function describeSlice(cx, cy, r, startAngle, endAngle) {
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+  return [
+    `M ${cx} ${cy}`,
+    `L ${start.x.toFixed(2)} ${start.y.toFixed(2)}`,
+    `A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
+    'Z',
+  ].join(' ');
+}
+
+function renderProjectsPie() {
+  const wrap = document.getElementById('projects-pie');
+  if (!wrap) return;
+
+  const counts = getProjectCounts();
+  const slices = [
+    { key: 'websites', value: counts.websites, color: PROJECT_COLORS.websites },
+    { key: 'games', value: counts.games, color: PROJECT_COLORS.games },
+    { key: 'mods', value: counts.mods, color: PROJECT_COLORS.mods },
+  ];
+
+  slices.forEach((slice) => {
+    const row = document.querySelector(`.mini-list li[data-project-row="${slice.key}"]`);
+    if (row) row.style.setProperty('--slice-color', slice.color);
+  });
+
+  const total = slices.reduce((sum, s) => sum + s.value, 0);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute(
+    'aria-label',
+    `Projects: ${counts.games} games, ${counts.websites} websites, ${counts.mods} mods`
+  );
+
+  if (total === 0) {
+    const empty = document.createElementNS(svgNS, 'circle');
+    empty.setAttribute('cx', '50');
+    empty.setAttribute('cy', '50');
+    empty.setAttribute('r', '46');
+    empty.setAttribute('fill', '#d4cab9');
+    svg.appendChild(empty);
+  } else {
+    let currentAngle = 0;
+    slices.forEach((slice) => {
+      if (slice.value <= 0) return;
+      const sweep = (slice.value / total) * 360;
+
+      if (sweep >= 359.99) {
+        const circle = document.createElementNS(svgNS, 'circle');
+        circle.setAttribute('cx', '50');
+        circle.setAttribute('cy', '50');
+        circle.setAttribute('r', '46');
+        circle.setAttribute('fill', slice.color);
+        svg.appendChild(circle);
+      } else {
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', describeSlice(50, 50, 46, currentAngle, currentAngle + sweep));
+        path.setAttribute('fill', slice.color);
+        path.setAttribute('stroke', '#fbf8f2');
+        path.setAttribute('stroke-width', '1.5');
+        svg.appendChild(path);
+      }
+
+      currentAngle += sweep;
+    });
+  }
+
+  wrap.replaceChildren(svg);
+}
+
 function renderGames(games) {
   const container = document.getElementById('games-container');
   if (!container) return;
@@ -130,6 +230,8 @@ function renderGames(games) {
   if (gamesPreviewEl) {
     gamesPreviewEl.textContent = games.slice(0, 2).map((g) => g.navLabel || g.title).join(', ') || 'None';
   }
+
+  renderProjectsPie();
 }
 
 function renderBooks(books) {
@@ -267,6 +369,47 @@ async function loadData() {
 
   const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
   applyProjectFilter(activeFilter);
+  renderProjectsPie();
 }
 
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxClose = lightbox?.querySelector('.lightbox-close');
+let lastFocusedEl = null;
+
+function openLightbox(img) {
+  if (!lightbox || !lightboxImg) return;
+  lastFocusedEl = document.activeElement;
+  lightboxImg.src = img.currentSrc || img.src;
+  lightboxImg.alt = img.alt || '';
+  if (lightboxCaption) lightboxCaption.textContent = img.alt || '';
+  lightbox.hidden = false;
+  lightboxClose?.focus();
+}
+
+function closeLightbox() {
+  if (!lightbox || lightbox.hidden) return;
+  lightbox.hidden = true;
+  if (lightboxImg) lightboxImg.src = '';
+  lastFocusedEl?.focus();
+  lastFocusedEl = null;
+}
+
+document.addEventListener('click', (e) => {
+  const img = e.target.closest('.game-gallery img, .book-cover, .pixel-box img');
+  if (img) {
+    openLightbox(img);
+    return;
+  }
+  if (e.target === lightbox || e.target === lightboxClose) {
+    closeLightbox();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+renderProjectsPie();
 loadData();

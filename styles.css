@@ -1,4 +1,8 @@
+/* ==========================================================================
+   1. Design Tokens
+   ========================================================================== */
 :root {
+  /* Palette */
   --soil: #261e19;
   --bark: #5a4a3f;
   --lichen: #7b7267;
@@ -7,15 +11,44 @@
   --chalk: #fbf8f2;
   --hairline: #d4cab9;
   --moss: #4d5d46;
-  --moss-soft: #dce3d7;
+  --moss-soft: #A7B88A;
   --terracotta: #9e5338;
   --clay-soft: #ead6cd;
+  --bg-canvas: #F7F3EA;
+  --ink-primary: #2E251F;
+  --ink-muted: #63564C;
+  --ink-on-dark: #FAF5EB;
+  --accent-terracotta: #9E5338;
+  --accent-pine: #3F5E48;
+  --accent-ochre: #C78D3B;
 
+  --forest-shade: #2a533f;
+  --forest-shade-darker: #101f17;
+  --moss-green: #6B7F4E;
+  --sage-mist: #A2B5A0;
+  --sand-beige: #DCC8A3;
+  --river-blue: #4C6A73;
+  --earth-brown: #5A4A3A;
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Dimensions */
   --radius-card: 6px;
   --radius-pill: 3px;
   --sidebar-w: 228px;
+  --main-max-w: 1040px;
+
+  /* Elevation */
+  --shadow-card: 0 2px 0 var(--hairline);
+  --shadow-lightbox: 0 18px 48px rgba(0, 0, 0, 0.35);
 }
 
+/* ==========================================================================
+   2. Base & Reset
+   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -28,7 +61,7 @@ html {
 
 body {
   margin: 0;
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.6;
   color: var(--soil);
@@ -42,12 +75,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ==========================================================================
+   3. Layout Shell
+   ========================================================================== */
 .app {
   display: flex;
   min-height: 100vh;
 }
 
-/* Sidebar */
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
@@ -68,7 +103,7 @@ body {
 }
 
 .brand-name {
-  font-family: "Newsreader", "Georgia", "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -84,6 +119,25 @@ body {
   color: var(--lichen);
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 8px 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--lichen);
+}
+
+.main {
+  flex: 1;
+  max-width: var(--main-max-w);
+  padding: 36px 36px 56px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   4. Navigation
+   ========================================================================== */
 .nav {
   display: flex;
   flex-direction: column;
@@ -118,24 +172,6 @@ body {
   border-left-color: var(--terracotta);
 }
 
-.sidebar-footer {
-  margin-top: auto;
-  padding: 14px 8px 0;
-  border-top: 1px solid var(--hairline);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--lichen);
-}
-
-/* Main */
-.main {
-  flex: 1;
-  max-width: 1040px;
-  padding: 36px 36px 56px;
-  margin: 0 auto;
-}
-
-/* Expandable / Always-Visible Nav Subsections */
 .nav-group {
   display: flex;
   flex-direction: column;
@@ -178,6 +214,9 @@ body {
   background: rgba(90, 74, 63, 0.08);
 }
 
+/* ==========================================================================
+   5. Pages & Bento Grid
+   ========================================================================== */
 .page {
   display: none;
 }
@@ -194,11 +233,12 @@ body {
 
 .page-header h1 {
   margin: 0 0 4px;
-  font-family: "Newsreader", "Georgia", "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 32px;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
+  color: var(--soil);
 }
 
 .page-header p {
@@ -207,7 +247,6 @@ body {
   color: var(--bark);
 }
 
-/* Bento Grid */
 .bento,
 .bento-subgrid {
   display: grid;
@@ -215,16 +254,8 @@ body {
   gap: 14px;
 }
 
-.card {
-  background: var(--chalk);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
+.bento--compact {
   gap: 10px;
-  box-shadow: 0 2px 0 var(--hairline);
-  transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
 .span-4 { grid-column: span 4; }
@@ -233,6 +264,21 @@ body {
 .span-7 { grid-column: span 7; }
 .span-8 { grid-column: span 8; }
 .span-12 { grid-column: span 12; }
+
+/* ==========================================================================
+   6. Cards & Shared Components
+   ========================================================================== */
+.card {
+  background: var(--chalk);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
 
 .eyebrow {
   font-size: 11px;
@@ -245,7 +291,7 @@ body {
 .card h2,
 .card h3 {
   margin: 0;
-  font-family: "Newsreader", "Georgia", "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 20px;
   font-weight: 500;
   line-height: 1.25;
@@ -275,8 +321,9 @@ body {
 }
 
 .card-link {
+  appearance: none;
   margin-top: auto;
-  padding-top: 4px;
+  padding: 4px 0 0;
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -284,7 +331,6 @@ body {
   text-decoration: none;
   background: none;
   border: 0;
-  padding-left: 0;
   text-align: left;
   cursor: pointer;
 }
@@ -354,6 +400,19 @@ body {
   color: var(--chalk);
 }
 
+/* Error Notice */
+.error-note {
+  font-size: 13px;
+  color: var(--terracotta);
+  background: var(--clay-soft);
+  border: 1px solid rgba(158, 83, 56, 0.3);
+  padding: 12px 14px;
+  border-radius: var(--radius-pill);
+}
+
+/* ==========================================================================
+   7. Feature Sections (Games, Books, Pixel Art, Projects Pie, Hobbies)
+   ========================================================================== */
 /* Games */
 .game-gallery {
   display: grid;
@@ -370,6 +429,7 @@ body {
   border: 1px solid var(--hairline);
   image-rendering: pixelated;
   background: var(--parchment);
+  cursor: zoom-in;
 }
 
 /* Books */
@@ -391,6 +451,7 @@ body {
   border-radius: var(--radius-pill);
   border: 1px solid var(--hairline);
   background: var(--parchment);
+  cursor: zoom-in;
 }
 
 .book-meta {
@@ -421,86 +482,13 @@ body {
     var(--parchment);
   display: grid;
   place-items: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--bark);
 }
 
-.error-note {
-  font-size: 13px;
-  color: var(--terracotta);
-  background: var(--clay-soft);
-  border: 1px solid rgba(158, 83, 56, 0.3);
-  padding: 12px 14px;
-  border-radius: var(--radius-pill);
-}
-
-/* Image Lightbox */
-.game-gallery img,
-.book-cover,
 .pixel-box img {
   cursor: zoom-in;
-}
-
-.lightbox[hidden] {
-  display: none;
-}
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 28px;
-  background: rgba(38, 30, 25, 0.84);
-}
-
-.lightbox-figure {
-  margin: 0;
-  max-width: min(92vw, 1100px);
-  max-height: 88vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.lightbox-figure img {
-  max-width: 100%;
-  max-height: 80vh;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--hairline);
-  background: var(--chalk);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
-}
-
-.lightbox-figure figcaption {
-  font-size: 13px;
-  color: var(--parchment);
-  text-align: center;
-}
-
-.lightbox-close {
-  position: fixed;
-  top: 16px;
-  right: 20px;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
-  background: var(--chalk);
-  color: var(--soil);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.lightbox-close:hover {
-  background: var(--parchment);
 }
 
 /* Projects Pie */
@@ -546,7 +534,7 @@ body {
   display: block;
 }
 
-/* Master Bunched-Up Bento for Hobbies */
+/* Hobbies Bento */
 .hobbies-bento-master {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -563,7 +551,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: 0 2px 0 var(--hairline);
+  box-shadow: var(--shadow-card);
 }
 
 .bento-group-head {
@@ -577,7 +565,7 @@ body {
 
 .bento-group-head h2 {
   margin: 2px 0 0;
-  font-family: "Newsreader", "Georgia", "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 19px;
   font-weight: 500;
   line-height: 1.15;
@@ -588,27 +576,116 @@ body {
   color: var(--lichen);
 }
 
-.bento-group--books { border-top: 3px solid var(--terracotta); }
+/* .bento-group--books { border-top: 3px solid var(--terracotta); }
 .bento-group--recipes { border-top: 3px solid var(--bark); }
 .bento-group--snow { border-top: 3px solid var(--moss); }
-.bento-group--pixel { border-top: 3px solid var(--lichen); }
-
-.bento--compact {
-  gap: 10px;
-}
+.bento-group--pixel { border-top: 3px solid var(--lichen); } */
 
 .bento-group .card {
   padding: 14px;
   gap: 7px;
 }
 
-/* Full-width bento grids for dynamically injected books & recipes */
 .bento-group--books #books-container,
 .bento-group--recipes #recipes-container {
   grid-template-columns: repeat(12, 1fr);
 }
 
-/* Responsive */
+.bento-group--books {
+  background: var(--sand-beige);
+  color: var(--forest-shade);
+  border: 2px solid var(--earth-brown);
+}
+
+.bento-group--recipes {
+  background: var(--moss-green);
+  color: var(--chalk);
+  border: 2px solid var(--forest-shade);
+}
+
+.bento-group--snow {
+  background: var(--river-blue);
+  color: var(--ink-primary);
+  border: 2px solid var(--forest-shade);
+}
+
+.bento-group--pixel {
+  background: var(--forest-shade);
+  color: var(--chalk);
+  border: 2px solid var(--forest-shade-darker);
+}
+
+.hobbies-bento-master .eyebrow{
+  color: #3a3a3a;
+} 
+
+/* ==========================================================================
+   8. Image Lightbox
+   ========================================================================== */
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(38, 30, 25, 0.84);
+}
+
+.lightbox-figure {
+  margin: 0;
+  max-width: min(92vw, 1100px);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.lightbox-figure img {
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: var(--chalk);
+  box-shadow: var(--shadow-lightbox);
+}
+
+.lightbox-figure figcaption {
+  font-size: 13px;
+  color: var(--parchment);
+  text-align: center;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--chalk);
+  color: var(--soil);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  background: var(--parchment);
+}
+
+/* ==========================================================================
+   9. Responsive
+   ========================================================================== */
 @media (max-width: 820px) {
   .app {
     flex-direction: column;
@@ -630,6 +707,10 @@ body {
   .brand {
     padding: 0;
     border-bottom: 0;
+  }
+
+  .sidebar-footer {
+    display: none;
   }
 
   .nav {
@@ -660,16 +741,8 @@ body {
     border-bottom-color: var(--terracotta);
   }
 
-  .sidebar-footer {
-    display: none;
-  }
-
   .main {
     padding: 22px 16px 40px;
-  }
-
-  .bento-group {
-    padding: 14px;
   }
 
   .bento-group-head {

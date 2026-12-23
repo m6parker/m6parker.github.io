@@ -22,12 +22,12 @@
   --accent-pine: #3F5E48;
   --accent-ochre: #C78D3B;
 
-  --forest-shade: #2a533f;
+  --forest-shade: #2a533fad;
   --forest-shade-darker: #101f17;
-  --moss-green: #6B7F4E;
+  --moss-green: #6b7f4ebb;
   --sage-mist: #A2B5A0;
-  --sand-beige: #DCC8A3;
-  --river-blue: #4C6A73;
+  --sand-beige: #dcc8a3b7;
+  --river-blue: #4c6a73b4;
   --earth-brown: #5A4A3A;
 
   /* Typography */
@@ -586,7 +586,10 @@ body {
   gap: 7px;
 }
 
-.bento-group--books #books-container,
+.bento-group--books #books-container{
+  grid-template-columns: repeat(18, 1fr);
+}
+
 .bento-group--recipes #recipes-container {
   grid-template-columns: repeat(12, 1fr);
 }
